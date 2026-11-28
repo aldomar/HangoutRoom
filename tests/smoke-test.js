@@ -7168,6 +7168,20 @@ let ok=0,bad=0; function check(name,cond,extra){if(cond){ok++;console.log('  ok 
     await send('Emulation.setDeviceMetricsOverride',{width:1180,height:820,deviceScaleFactor:1,mobile:false}); await sleep(200);
     check('stickers: 🛎️ Happy Customer and 📅 Special of the Day', await ev(`['chefOrder','chefSpecial'].every(id=>(s=>!!s&&s.have(P())>=1)(STICKERS.find(s=>s.id===id)))`));
     await ev(`KC_TEST_SEED=null;closeModal();kcBook();show('room')`);
+    // 🧾 every recipe-card line fits on the card (the owner saw "Add a cherry on top of the Sunday." cut off)
+    { await ev(`closeModal();KC_TEST_SEED='v195-fit';show('kitchen');kcStart('soup','hard');while(KC.run.steps[KC.run.i]!=='words')kcNext();`); await sleep(200);
+      const over=await ev(`(()=>{const svg=document.querySelector('#kcStage svg'),out=[];for(const h of KC_HOMO)for(const w of [h.w,h.o]){const t=h.s.replace('___',w);
+        const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=kcCardG([t]);svg.appendChild(g);const card=g.querySelector('rect').getBBox(),tx=g.querySelector('text:last-of-type').getBBox();
+        if(tx.x+tx.width>card.x+card.width-8)out.push(t+' '+Math.round(tx.x+tx.width));g.remove();}return out;})()`);
+      check('🧾 every recipe-card line fits inside the card (long lines get smaller letters)', over.length===0, over); }
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true}); await sleep(250);
+    { const cut=[];
+      for(const rid of ['soup','sundae','pizza']){
+        await ev(`closeModal();KC_TEST_SEED='v195-fitb-${rid}';show('kitchen');kcStart('${rid}','hard');while(KC.run.steps[KC.run.i]!=='words')kcNext();`); await sleep(200);
+        cut.push(...await ev(`[...document.querySelectorAll('#kcTools [data-ch]')].filter(b=>b.scrollWidth>b.clientWidth+1||b.getBoundingClientRect().right>391).map(b=>b.textContent)`));
+        await shot('KC7-phone-card-'+rid); }
+      check('📱 …and on a phone the 🧠 answer buttons show their whole line', cut.length===0, cut); }
+    await send('Emulation.setDeviceMetricsOverride',{width:1180,height:820,deviceScaleFactor:1,mobile:false}); await sleep(200);
     check('Gift Story: v1.95 kitchen customers', await ev(`(g=>!!g&&g.news.length>=2)(GIFT_TIMELINE.find(g=>g.v==='1.95'))`));
     await ev(`closeModal();{const o=JSON.parse(window._kcSaved),p=P();setBand(p,o.band);p.coins=o.coins;p.little.lock=o.lock;}LOCK.open='';save();applyEasy();roomNo=1;show('room')`);
   }
