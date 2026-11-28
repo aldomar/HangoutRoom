@@ -70,9 +70,9 @@ function giftOpen(){
   const p=P(), g=p.gifts.find(canOpen); if(!g) return;
   p.gifts=p.gifts.filter(x=>x!==g);
   if(g.kind==='coins') p.coins+=g.n;
-  else {const R=curRoom(p); R.items.push(Object.assign({uid:uid(),type:g.type,placed:true},spot(g.type)));}
+  else {const R=curRoom(p); R.items.push(Object.assign({uid:uid(),type:g.type,placed:true},g.dish?{dish:g.dish}:{},spot(g.type)));} // a 🍽️ dish carries its drawing (v1.97)
   save(); updateCoins(); renderRoom(); SFX.cheer(); vibrate(20); giftConfetti();
-  modal(`🎁 A gift from ${esc(g.badge)} ${esc(g.from)}!`,`<div class="gv-ask">${g.kind==='coins'?`🪙 ${g.n}`:`<svg viewBox="${DECOR[g.type].box}">${DECOR[g.type].d()}</svg>`}</div><p style="text-align:center">${g.kind==='coins'?`${g.n} coins for you!`:`${esc(DECOR[g.type].name)}: it's in your room. Drag it anywhere in 🛋️ Decorate!`}</p>`,
+  modal(`🎁 A gift from ${esc(g.badge)} ${esc(g.from)}!`,`<div class="gv-ask">${g.kind==='coins'?`🪙 ${g.n}`:`<svg viewBox="${DECOR[g.type].box}">${DECOR[g.type].d(g.dish?{dish:g.dish}:undefined)}</svg>`}</div><p style="text-align:center">${g.kind==='coins'?`${g.n} coins for you!`:`${esc(DECOR[g.type].name)}: it's in your room. Drag it anywhere in 🛋️ Decorate!`}</p>`,
     [{text:'Yay! ✨',cls:'pink'}]);
 }
 

@@ -1624,8 +1624,17 @@ Sections (one PR each unless noted):
      `88-kitchen-choice.js` (the fridge: a random recipe near the band + 🌈 silly / ⏱️ speed / 🤫 mystery; the silly foods `KC_SILLY`) and
      `89-kitchen-messy.js` (the stove: 6 things to cook on, every food on a tray, mix / cook / undo, a customer's reaction; no coins).
      Save: `kitchen.fast` (⏱️ bests), `stats.choice/messy`.
-   - ⬜ v1.97 👯 Together + 🏆 prizes, variants, stamps, dish gifts.
-6. **Polish:** narration pass, sounds, Reduce Motion, an accessibility check of every station, playtest notes turned into fixes.
+   - ✅ **v1.97 👯 Cooking together + 🏆 prizes + 🎁 dish gifts** (branch `feature/kitchen-together`, stacked on `feature/kitchen-fridge`):
+     new files `90-kitchen-together.js` (👯 in the recipe book → `tgPick('kitchen')` → 🤝 take turns or 🏁 cook-off; `tgPay` only, never
+     stars or dishes; 🎁 Give in the Dish Book) and `91-kitchen-prizes.js` (12 `award:1` prizes, one every 6 stars, placed in the Kitchen).
+     Save: `kitchen.prizes`, `duo.kitchen`, `stats.dishGifts`; a gift can carry a `dish`.
+   - ⬜ **v1.98 recipe variants** (owner, 2026-11-28: **3 per recipe, 24 in all**, unlocked by stars on that recipe at 3 / 6 / 9).
+     Each changes the ingredients and the picture. Ideas from the design plan: pancakes blueberry / chocolate chip / smiley face;
+     cookies sugar / gingerbread friends / sprinkle; smoothie & sundae milkshake / rainbow sundae / frozen pops; cake flavors /
+     layers / toppers; a heart pizza.
+6. **Polish (v1.99):** narration pass, sounds, Reduce Motion, an accessibility check of every station, playtest notes turned into fixes.
+   Owner's answers (2026-11-28): Reduce Motion **follows the iPad's setting only** (`prefers-reduced-motion`, no new switch); **no grown-up
+   helper character**; and one new style item, 🧤 **Oven Mitts** under Arm Warmers in the Closet.
 
 ## Ideas backlog (not scheduled)
 - Mascot emotes/dances, outfit save slots ("looks"), room presets, night mode and gifting between rooms are now in Phase 10.

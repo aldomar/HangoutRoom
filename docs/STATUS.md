@@ -37,6 +37,12 @@ _Last updated: 2026-11-28_
   - ✅ v1.96 🧊 Chef's Choice + 🎨 Messy Kitchen: PR #101 on branch `feature/kitchen-fridge`, stacked on `feature/kitchen-orders`. New files
     `88-kitchen-choice.js` and `89-kitchen-messy.js`. Twists ride in `KC.run.twist`; 🤫 adds the `secret`/`guess` steps; ⏱️ counts up only.
     The stove is a new hotspot (`messy`). Save: `kitchen.fast` (defaults in `normalize()`, no new save version). Next: v1.97 👯 Together + 🏆.
+  - The owner tested v1.96 ("that worked"; the sorting counter showing "7 / 6" was fixed on #101) and agreed the rest (answers in `PLAN.md`):
+    v1.97 👯 + 🏆 + 🎁 first, then v1.98 the 24 recipe variants, then v1.99 section 6 polish with the 🧤 Oven Mitts.
+  - ✅ v1.97 👯 Cooking together + 🏆 prizes + 🎁 dish gifts: branch `feature/kitchen-together`, stacked on `feature/kitchen-fridge`. New files
+    `90-kitchen-together.js` (`KC.duo` while the book is open; `KC.run.duo` per recipe; `kcDuoFinish` pays through `tgPay` only) and
+    `91-kitchen-prizes.js` (`KC_PRIZES`, `kcPrizeCheck` called by `kcBook` and `kcFinish`). Save: `kitchen.prizes`, `duo.kitchen`,
+    `stats.dishGifts` (defaults in `normalize()`, no new save version). Next: v1.98 recipe variants.
 - **🎁 The children have the app (2026-11-26).** Their first requests are **Phase 16** (`PLAN.md`). Two PRs:
   - ✅ v1.82 💜 Content Pack 6: built, PR open (branch `feature/pack6`, from `main`). New file `74-pack6.js`: 6 coloring pages
     (axolotl, whale shark, dino pup, jellyfish, sea turtle, star pony), the purple Axolotl Plush and the Dino Pup Plush, purple pop-its +

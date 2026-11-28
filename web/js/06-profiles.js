@@ -31,7 +31,7 @@ function newProfile(name,fur,color,badge,look){
 function normalize(p){
   if(!p.id) p.id=uid();
   if(!p.name) p.name='Room';
-  p.stats=Object.assign({pops:0,flips:0,squish:0,spins:0,bestRpm:0,drawings:0,cards:0,goals:0,kicks:0,matches:0,perfects:0,saves:0,shows:0,fullCombos:0,stretches:0,clicks:0,mazes:0,dailies:0,nights:0,gifts:0,snaps:0,wishes:0,free:0,potd:0,colored:0,peeks:0,pads:0,planted:0,harvests:0,spied:0,spyRounds:0,walks:0,wows:0,jams:0,jamOwn:0,tricks:0,seeks:0,fetches:0,petWalks:0,finds:0,hits:0,homers:0,catches:0,derbies:0,made:0,searched:0,cooked:0,orders:0,specials:0,choice:0,messy:0},p.stats||{}); // dailies (v1.18) = daily gifts opened, a plain count (not a streak)
+  p.stats=Object.assign({pops:0,flips:0,squish:0,spins:0,bestRpm:0,drawings:0,cards:0,goals:0,kicks:0,matches:0,perfects:0,saves:0,shows:0,fullCombos:0,stretches:0,clicks:0,mazes:0,dailies:0,nights:0,gifts:0,snaps:0,wishes:0,free:0,potd:0,colored:0,peeks:0,pads:0,planted:0,harvests:0,spied:0,spyRounds:0,walks:0,wows:0,jams:0,jamOwn:0,tricks:0,seeks:0,fetches:0,petWalks:0,finds:0,hits:0,homers:0,catches:0,derbies:0,made:0,searched:0,cooked:0,orders:0,specials:0,choice:0,messy:0,dishGifts:0},p.stats||{}); // dailies (v1.18) = daily gifts opened, a plain count (not a streak)
   p.artPay=Object.assign({day:'',n:0},p.artPay||{}); // art coins paid today (see ART_DAILY)
   p.fidPay=Object.assign({day:'',n:0},p.fidPay&&typeof p.fidPay==='object'?p.fidPay:{}); if(typeof p.fidPay.n!=='number'||!(p.fidPay.n>=0)) p.fidPay.n=0; // v1.36: fidget coins paid today (see FID_DAILY)
   // Music Maker (v1.38, section 40): sound kit, speed (0-2), the loop on the grid now, 3 saved loops, music coins paid today.
@@ -65,7 +65,7 @@ function normalize(p){
   if(typeof p.coins!=='number') p.coins=0;
   // Two-player games (v1.42, section 43): the day and coins paid today for playing together, and games played together.
   {const d=p.duo&&typeof p.duo==='object'&&!Array.isArray(p.duo)?p.duo:{}, n=v=>Math.max(0,Math.floor(Number(v)||0));
-   p.duo={day:typeof d.day==='string'?d.day:'',n:n(d.n),soccer:n(d.soccer),memory:n(d.memory),stage:n(d.stage),ball:n(d.ball)};} // ball: v1.64
+   p.duo={day:typeof d.day==='string'?d.day:'',n:n(d.n),soccer:n(d.soccer),memory:n(d.memory),stage:n(d.stage),ball:n(d.ball),kitchen:n(d.kitchen)};} // ball: v1.64, kitchen: v1.97
   // Free Play + Puzzle of the Day (v1.43, section 44): coins today, and the last day the daily puzzle was solved.
   {const f=p.free&&typeof p.free==='object'&&!Array.isArray(p.free)?p.free:{}, d=p.potd&&typeof p.potd==='object'&&!Array.isArray(p.potd)?p.potd:{};
    p.free={day:typeof f.day==='string'?f.day:'',n:Math.max(0,Math.floor(Number(f.n)||0))};
@@ -232,6 +232,8 @@ function normalize(p){
      // v1.95 (section 87): 🛎️ order coins paid today, and the day the 📅 Daily Special last paid ('' = never)
      orders:{day:typeof o(k.orders).day==='string'?o(k.orders).day:'',n:Math.max(0,Math.floor(Number(o(k.orders).n)||0))},special:typeof k.special==='string'?k.special:'',
      // v1.96 (section 88): ⏱️ Speed Round bests, {recipeId:{easy,medium,hard}} in ms (0 = none yet)
+     // v1.97 (section 91): 🏆 the star prizes given (keys of KC_PRIZES)
+     prizes:Array.isArray(k.prizes)?[...new Set(k.prizes.filter(x=>typeof x==='string'))]:[],
      fast:(()=>{const f=o(k.fast),out={};Object.keys(f).forEach(r=>{const x=o(f[r]);out[r]={};L.forEach(l=>{out[r][l]=Math.max(0,Math.floor(Number(x[l])||0));});});return out;})()};}
 }
 DB.profiles.forEach(normalize);

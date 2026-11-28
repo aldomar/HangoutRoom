@@ -29,7 +29,7 @@ const kcLvl=p=>lockOn()?'easy':p.kitchen.level; // Easy mode opens on Easy (rend
 const kcStars=(p,r,l)=>((p.kitchen.stars[r]||{})[l])||0;
 // 🛎️ What a customer's order asks for ({top}, {fruit}, {fill}, {veg}, {shape}, {ice}, {candles}; section 87), or {}.
 const kcWant=ctx=>ctx&&ctx.run&&ctx.run.order&&ctx.run.order.want||{};
-function kcOpen(view){KC.view=view==='sink'?'sink':'book';show('kitchen');}
+function kcOpen(view){KC.view=view==='sink'?'sink':'book';KC.duo=null;show('kitchen');}
 function renderKitchen(){
   const p=P(); if(!p) return;
   if(p.easy||lockOn()) p.kitchen.level='easy';
@@ -40,7 +40,7 @@ function kcViews(v){
   KC.view=v;
   $('#kcBook').classList.toggle('hidden',v!=='book'&&v!=='order'&&v!=='choice'); $('#kcDishes').classList.toggle('hidden',v!=='dishes');
   $('#kcPlay').classList.toggle('hidden',v!=='play'&&v!=='sink'&&v!=='messy'); $('#kcPlay').classList.toggle('sink',v==='sink');
-  $('#kcPlay').classList.toggle('messy',v==='messy'); if(v!=='play'){$('#kcPlay').classList.remove('silly');kcClockShow(null);} // 🧊 twists (section 88)
+  $('#kcPlay').classList.toggle('messy',v==='messy'); if(v!=='play'){$('#kcPlay').classList.remove('silly');kcClockShow(null);kcDuoStep(null);} // 🧊 twists (88), 👯 turns (90)
   const o=v==='play'&&KC.run?KC.run.order:v==='order'?KC.order:null; // 🛎️ an order goes back to its window, the 📅 Special to the book
   const tw=v==='play'&&KC.run&&KC.run.twist; // 🧊 a Chef's Choice recipe goes back to the fridge
   backBtn('#kcBack',v==='play'?(tw?'fridge':o&&!o.special?'order':'recipes'):v==='dishes'||(v==='order'&&o&&o.special)?'recipes':'room');
@@ -59,8 +59,10 @@ function kcStop(){
 function kcBook(){
   const p=P(); if(!p) return; kcStop(); KC.run=null; kcViews('book');
   const lvl=kcLvl(p), fresh=!Object.keys(p.kitchen.stars).length;
+  const got=kcPrizeCheck(p); if(got.length){save();toast(`🏆 New prize: ${DECOR[got[got.length-1]].name}! It's in your Kitchen.`);} // stars from before v1.97 (section 91)
   $('#kcBook').innerHTML=`<div class="tabs" id="kcTabs">`+KC_LVLS.map(l=>`<button class="tab${l===lvl?' on':''}" data-lvl="${l}">${KC_LV_ICON[l]} <span>${KC_LV_NAME[l]}</span></button>`).join('')+`</div>`
-    +kcSpecialCard(p) // 📅 section 87
+    +(KC.duo?kcDuoBanner():kcSpecialCard(p)) // 👯 section 90 / 📅 section 87
+    +kcPrizeBar(p) // 🏆 section 91
     +`<div class="kc-pages">`+KC_RECIPES.map((r,i)=>{
       const st=kcStars(p,r.id,lvl), stamps=KC_LVLS.map(l=>`<i class="${kcStars(p,r.id,l)?'on':''}">${KC_LV_ICON[l]}</i>`).join('');
       return `<button class="kc-rcp${r.soon?' soon':''}" data-rcp="${r.id}" aria-label="${esc(r.name)}${r.soon?', coming soon':''}">`
@@ -68,7 +70,7 @@ function kcBook(){
         +(r.soon?`<span class="kc-ri">${r.icon}</span>`:`<svg class="kc-rpic" viewBox="-96 -132 192 140" aria-hidden="true">${kcDishG(r.sample||null)}</svg>`)
         +`<b>${esc(r.name)}</b>`+(r.soon?`<span class="kc-soon">🔜 Soon</span>`
           :`<span class="kc-st">${[1,2,3].map(n=>`<i class="${st>=n?'on':''}">⭐</i>`).join('')}</span><span class="kc-stamps">${stamps}</span>`)+`</button>`;}).join('')+`</div>`
-    +`<button class="btn ghost kc-dishbtn" id="kcDishBtn" aria-label="My dishes">🍽️ <span class="tn">My Dishes</span> <b>${p.kitchen.dishes.length}</b></button>`;
+    +`<div class="kc-bookbtns"><button class="btn ghost kc-dishbtn" id="kcDishBtn" aria-label="My dishes">🍽️ <span class="tn">My Dishes</span> <b>${p.kitchen.dishes.length}</b></button>${kcDuoBtn()}</div>`;
 }
 $('#kcBook').addEventListener('click',e=>{
   const p=P(); if(!p) return;
@@ -85,7 +87,8 @@ function kcStart(rid,lvl,order,twist){ // order: a 🛎️ customer's order (sec
   const p=P(), r=kcRecipe(rid); if(!p||!r||r.soon) return; kcStop();
   const seed=window.KC_TEST_SEED||`${rid}:${lvl}:${Date.now().toString(36)}:${Math.random().toString(36).slice(2,6)}`;
   const steps=twist==='mystery'?['secret'].concat(r.steps[lvl],['guess']):r.steps[lvl]; // 🤫 two extra steps that can't be missed
-  KC.run={r,lvl,seed,rnd:brRand(seed),steps,i:-1,miss:0,sMiss:0,touched:false,done:false,dish:{f:[],c:[],rim:[]},st:null,order:order||null,twist:twist||null};
+  KC.run={r,lvl,seed,rnd:brRand(seed),steps,i:-1,miss:0,sMiss:0,touched:false,done:false,dish:{f:[],c:[],rim:[]},st:null,order:order||null,twist:twist||null,
+    duo:!order&&!twist&&KC.duo?{mode:KC.duo.mode,players:KC.duo.players,round:KC.duo.round||0}:null}; // 👯 two players (section 90)
   kcViews('play'); kcClockStart(KC.run); kcNext();
 }
 function kcNext(){
@@ -94,7 +97,7 @@ function kcNext(){
   R.i++; R.sMiss=0;
   if(R.i>=R.steps.length){kcFinish();return;}
   $('#kcSteps').innerHTML=R.steps.map((s,i)=>`<i class="${i<R.i?'done':i===R.i?'on':''}" aria-hidden="true">${(R.r.icons&&R.r.icons[s])||KC_ICON[s]||'⭐'}</i>`).join('');
-  $('#kcStage').innerHTML=''; $('#kcTools').innerHTML=''; $('#kcSay').textContent=''; kcTwistStep(R);
+  $('#kcStage').innerHTML=''; $('#kcTools').innerHTML=''; $('#kcSay').textContent=''; kcTwistStep(R); kcDuoStep(R);
   const tok=++KC.tok, ctx=kcCtx(R,tok);
   R.st=KC_STATIONS[R.steps[R.i]].start(ctx)||{};
   kcIdle();
@@ -102,7 +105,7 @@ function kcNext(){
 function kcCtx(R,tok){
   const live=()=>KC.tok===tok&&KC.run===R;
   return {lvl:R.lvl,rnd:R.rnd,run:R,dish:R.dish,stage:$('#kcStage'),tools:$('#kcTools'),live,
-    say:(shown,spoken)=>{if(!live())return;$('#kcSay').textContent=shown;KC.line=spoken||spkClean(shown);KC.lineN++;setTimeout(spkCheck,0);},
+    say:(shown,spoken)=>{if(!live())return;$('#kcSay').textContent=shown;KC.line=kcDuoSay(R,spoken||spkClean(shown));KC.lineN++;setTimeout(spkCheck,0);},
     touch:()=>{R.touched=true;kcIdle();},
     miss:words=>{if(!live())return 0;R.miss++;R.sMiss++;R.touched=true;SFX.locked();vibrate(15);if(words){toast(words);tell(words);}
       if(R.lvl!=='hard'&&R.st&&R.st.hint) setTimeout(()=>{if(live()&&R.st&&R.st.hint)R.st.hint();},900);
@@ -124,6 +127,7 @@ const kcMid=()=>KC.view==='play'&&!!KC.run&&!KC.run.done&&(KC.run.i>0||KC.run.to
 function kcStarsFor(lvl,miss){return lvl==='easy'?3:lvl==='medium'?(miss<=1?3:miss<=3?2:1):(miss===0?3:miss<=2?2:1);}
 function kcFinish(){
   const p=P(), R=KC.run; if(!p||!R) return; R.done=true; clearTimeout(KC.idle); kcClockStop();
+  if(R.duo){kcDuoFinish(p,R);return;} // 👯 two players: no stars, no Dish Book (section 90)
   const stars=kcStarsFor(R.lvl,R.miss), was=kcStars(p,R.r.id,R.lvl), fresh=Math.max(0,stars-was);
   const S=p.kitchen.stars[R.r.id]=Object.assign({easy:0,medium:0,hard:0},p.kitchen.stars[R.r.id]); S[R.lvl]=Math.max(was,stars);
   const dish={id:uid(),r:R.r.id,lv:R.lvl,f:R.dish.f.slice(0,18),c:R.dish.c.slice(0,16),rim:R.dish.rim.slice(0,KC_RIM_N),at:Date.now()};
@@ -134,13 +138,14 @@ function kcFinish(){
   else coins=gameEarn('kitchen',KC_REPLAY,'🍳',innerWidth/2,innerHeight/2);
   const sv=R.order?kcServe(p,R,dish):null, O=R.order; // 🛎️ the customer eats (section 87)
   const tw=kcTwistEnd(p,R); // 🧊 the twist's line, ⏱️ time and best (section 88)
+  const prz=kcPrizeHtml(kcPrizeCheck(p)); // 🏆 a prize every 6 stars (section 91)
   save(); SFX.cheer(); checkStickers();
   const fact=R.r.facts[Math.floor(R.rnd()*R.r.facts.length)], easy=p.easy;
   KC.line=sv?sv.line:`Yum! You made a ${R.r.say}! ${fact}`;
   endBox({title:`${R.r.icon} Yum! ${esc(R.r.name)}`,
     body:`<div class="kc-end"><svg viewBox="-96 -132 192 140" aria-hidden="true">${kcDishG(dish)}</svg>`
       +`<div class="kc-endst">${[1,2,3].map(n=>`<i class="${stars>=n?'on':''}">⭐</i>`).join('')}</div>`
-      +(sv?sv.html:'')+tw
+      +(sv?sv.html:'')+tw+prz
       +(coins+(sv?sv.c:0)?`<div class="kc-coins">+${coins+(sv?sv.c:0)} 🪙${fresh?` · ${fresh} new ⭐`:''}</div>`:'')
       +(easy||sv?'':`<p class="kc-fact">💡 ${esc(fact)}</p>`)+`</div>`,
     back:R.twist||(O&&!O.special)?{to:'room',on:()=>show('room')}:{to:'recipes',on:kcBook},
@@ -169,7 +174,7 @@ $('#kcDishes').addEventListener('click',e=>{
   const b=e.target.closest('[data-dish]'), p=P(); if(!b||!p) return;
   const d=p.kitchen.dishes.find(x=>x.id===b.dataset.dish); if(!d) return; const r=kcRecipe(d.r)||KC_RECIPES[0]; SFX.click();
   modal(`${r.icon} ${esc(r.name)}`,`<div class="kc-end"><svg viewBox="-96 -132 192 140" aria-hidden="true">${kcDishG(d)}</svg></div>`,
-    [{text:'🍽️ Put it out',cls:'pink',on:()=>kcPutOut(d)},{text:'✖ Close',cls:'ghost'}]);
+    [{text:'🍽️ Put it out',cls:'pink',on:()=>kcPutOut(d)}].concat(others(p).length&&!lockOn()?[{text:'🎁 Give',cls:'ghost',keep:1,on:()=>kcDishGive(d)}]:[],[{text:'✖ Close',cls:'ghost'}])); // 🎁 section 90
 });
 
 /* ---------- 🫧 the sink: wash anything, no goals ---------- */
@@ -188,15 +193,16 @@ function kcBackKey(){
   if(KC.view==='play'){const o=KC.run&&KC.run.order;navBack(KC.run&&KC.run.twist?()=>kcChoiceView(false):o&&!o.special?()=>kcOrderView(false):kcBook);return;}
   if(KC.view==='messy'){navBack(()=>{kcStop();show('room');});return;}
   if(KC.view==='dishes'||(KC.view==='order'&&KC.order&&KC.order.special)){kcBook();return;}
-  kcStop(); show('room');
+  kcStop(); KC.duo=null; show('room');
 }
 $('#kcBack').onclick=()=>{SFX.click();kcBackKey();};
 SPK_FIXED.kcBook='Pick a recipe to cook! The top buttons make it easier or harder.';
 SPK_FIXED.kcBookEasy='Pick a recipe to cook!';
+SPK_FIXED.kcBookDuo='Pick a recipe to cook together!';
 SPK_FIXED.kcDishes='Here are the dishes you made. Tap one to put it in your room.';
 function kcSpeak(){
   const p=P(); if(!p) return null;
-  if(KC.view==='book') return {k:'kc:book',t:p.easy||lockOn()?SPK_FIXED.kcBookEasy:SPK_FIXED.kcBook};
+  if(KC.view==='book') return {k:'kc:book'+(KC.duo?':duo':''),t:KC.duo?SPK_FIXED.kcBookDuo:p.easy||lockOn()?SPK_FIXED.kcBookEasy:SPK_FIXED.kcBook};
   if(KC.view==='dishes') return {k:'kc:dishes',t:SPK_FIXED.kcDishes};
   if(KC.view==='order'&&KC.order) return {k:'kc:order:'+KC.order.seed+':'+KC.order.lvl,t:kcOrderLine(KC.order)};
   if(KC.view==='choice'&&KC.choice) return {k:'kc:choice:'+KC.rolls,t:kcChoiceLine(KC.choice)};

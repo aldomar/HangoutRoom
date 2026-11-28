@@ -1109,7 +1109,7 @@ let ok=0,bad=0; function check(name,cond,extra){if(cond){ok++;console.log('  ok 
 
   console.log('Sticker Book (v1.18)');
   await ev(`closeModal();P().easy=false;show('room');goRoom(1);applyEasy()`); await sleep(500);
-  check('158 stickers on 8 pages (2 for 🧊 Chef\'s Choice and 🎨 Messy Kitchen since v1.96, 2 for 🛎️ orders since v1.95, 2 for the Kitchen since v1.91, 2 for Word Search since v1.90, 3 for Pack 6 since v1.82, 1 for 🪜 the Basement since v1.79, 2 for 🛠️ the level maker since v1.78, 1 for 🎯 the Derby since v1.62, 1 for 🧤 Catch since v1.61, 3 for the Ball Field since v1.60, 3 for Pack 5 since v1.58, 4 for the pet since v1.19, 4 for Pack 2 since v1.21, 2 for the Backyard since v1.23, 3 for the keeper since v1.24, 4 for Brain Games since v1.25, 4 for songs since v1.26, 2 for looks since v1.27, 2 for gifts and layouts since v1.28, 1 for big dreams since v1.29, 1 for snapshots since v1.30, 2 for Brain Games 3 since v1.33, 2 for Brain Games 4 since v1.34, 4 for Pack 3 since v1.35, 4 for Pack 4 since v1.36, 3 for Extras since v1.37, 1 for the Music Maker since v1.38, 1 for the Studio since v1.40, 6 on the Friends page since v1.41, 3 more for playing together since v1.42, 3 for Free Play since v1.43, 6 on the 🧸 Play page since v1.46, 3 for the Dance Maker since v1.47, 4 for the Garden since v1.48, 3 for I Spy since v1.49, 3 for new things to buy since v1.50, 3 for the Runway since v1.51, 3 for the Stage Jam since v1.52, 3 for Trick Shots since v1.53, 4 for pet play since v1.54, 3 for pet walks since v1.55), ids all different, 6 or more per page', await ev(`STICKERS.length===158&&new Set(STICKERS.map(s=>s.id)).size===158&&Object.keys(STK_PAGES).length===8&&Object.keys(STK_PAGES).every(k=>STICKERS.filter(s=>s.page===k).length>=6)`));
+  check('162 stickers on 8 pages (4 for 👯 together, 🎁 dish gifts and 🏆 prizes since v1.97, 2 for 🧊 Chef\'s Choice and 🎨 Messy Kitchen since v1.96, 2 for 🛎️ orders since v1.95, 2 for the Kitchen since v1.91, 2 for Word Search since v1.90, 3 for Pack 6 since v1.82, 1 for 🪜 the Basement since v1.79, 2 for 🛠️ the level maker since v1.78, 1 for 🎯 the Derby since v1.62, 1 for 🧤 Catch since v1.61, 3 for the Ball Field since v1.60, 3 for Pack 5 since v1.58, 4 for the pet since v1.19, 4 for Pack 2 since v1.21, 2 for the Backyard since v1.23, 3 for the keeper since v1.24, 4 for Brain Games since v1.25, 4 for songs since v1.26, 2 for looks since v1.27, 2 for gifts and layouts since v1.28, 1 for big dreams since v1.29, 1 for snapshots since v1.30, 2 for Brain Games 3 since v1.33, 2 for Brain Games 4 since v1.34, 4 for Pack 3 since v1.35, 4 for Pack 4 since v1.36, 3 for Extras since v1.37, 1 for the Music Maker since v1.38, 1 for the Studio since v1.40, 6 on the Friends page since v1.41, 3 more for playing together since v1.42, 3 for Free Play since v1.43, 6 on the 🧸 Play page since v1.46, 3 for the Dance Maker since v1.47, 4 for the Garden since v1.48, 3 for I Spy since v1.49, 3 for new things to buy since v1.50, 3 for the Runway since v1.51, 3 for the Stage Jam since v1.52, 3 for Trick Shots since v1.53, 4 for pet play since v1.54, 3 for pet walks since v1.55), ids all different, 6 or more per page', await ev(`STICKERS.length===162&&new Set(STICKERS.map(s=>s.id)).size===162&&Object.keys(STK_PAGES).length===8&&Object.keys(STK_PAGES).every(k=>STICKERS.filter(s=>s.page===k).length>=6)`));
   check('every sticker draws and can measure progress', await ev(`STICKERS.every(s=>STK_SHAPES[s.shape]&&/<svg[^>]*>.*<path/.test(stickerSVG(s))&&Number.isFinite(stkHave(P(),s))&&stkNeed(s)>0)`));
   check('stickers are given only through the book code (none yet while paused)', await ev(`P().stickers.length===0`));
   const sk0=await ev('P().coins'), skWant=await ev(`STICKERS.filter(s=>stkDone(P(),s)).length`);
@@ -7361,6 +7361,138 @@ let ok=0,bad=0; function check(name,cond,extra){if(cond){ok++;console.log('  ok 
     await ev(`closeModal();kcStop();show('room')`);
     check('Gift Story: v1.96 Chef\'s Choice', await ev(`(g=>!!g&&g.news.length>=2)(GIFT_TIMELINE.find(g=>g.v==='1.96'))`));
     await ev(`closeModal();{const o=JSON.parse(window._kcSaved),p=P();setBand(p,o.band);p.coins=o.coins;p.little.lock=o.lock;}LOCK.open='';save();applyEasy();roomNo=1;show('room')`);
+  }
+  console.log('Kitchen: 👯 together, 🏆 prizes, 🎁 dish gifts (v1.97)');
+  {
+    await ev(`closeModal();stkPaused=true;window._kcSaved=JSON.stringify({band:P().band,coins:P().coins,lock:P().little.lock});setBand(P(),'normal');P().little.lock=false;LOCK.open='';P().kitchen.level='easy';
+      let q=DB.profiles.find(x=>x.name==='Chef Pal');if(!q){q=newProfile('Chef Pal','white','mint','⭐');normalize(q);DB.profiles.push(q);}q.coins=20;q.duo={day:'',n:0,soccer:0,memory:0,stage:0,ball:0,kitchen:0};q.gifts=[];
+      P().duo.day='';P().duo.n=0;window._kcPal=q.id;TG.p2=null;save();applyEasy();goRoom(6);show('room')`); await sleep(150);
+    const at=async sel=>ev(`(e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};})(document.querySelector(${JSON.stringify(sel)}))`);
+    const tap=async(x,y)=>{await mouse('mousePressed',x,y);await mouse('mouseReleased',x,y);};
+    const tapSel=async sel=>{const c=await at(sel);if(c)await tap(c.x,c.y);return c;};
+    const svgAt=async(x,y)=>ev(`(()=>{const s=document.querySelector('#kcStage svg'),p=new DOMPoint(${x},${y}).matrixTransform(s.getScreenCTM());return {x:p.x,y:p.y};})()`);
+    const tapSvg=async(x,y)=>{const p=await svgAt(x,y);await tap(p.x,p.y);};
+    const step=()=>ev(`KC.run&&!KC.run.done?KC.run.steps[KC.run.i]:''`);
+    const lineOk=t=>!!t&&t.split(/\s+/).length<=20&&!/\p{Extended_Pictographic}/u.test(t);
+    const xmlOk=x=>`new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">'+(${x})+'</svg>','image/svg+xml').getElementsByTagName('parsererror').length===0`;
+    const playAll=async o=>{
+      for(let n=0;n<14;n++){
+        const s=await step(); if(!s) break; o.seen.push(s);
+        o.turns=(o.turns||[]).concat([await ev(`(e=>e?e.textContent:'')(document.querySelector('#kcTurn'))`)]);
+        o.lines=(o.lines||[]).concat([await ev('KC.line')]);
+        if(s==='flip'){
+          for(let k=0;k<600&&await step()==='flip';k++){
+            const c=await ev(`(()=>{if(!KC.run||!KC.run.st||!KC.run.st.zone)return null;const z=KC.run.st.zone;return ((KC.run&&KC.run.st&&KC.run.st.cakes)?KC.run.st.cakes():[]).find(c=>c.on&&c.v>=z[0]+0.03&&c.v<=Math.min(z[1],1.1)-0.03)||null;})()`);
+            if(c){await tapSvg(c.x,c.y-4);await sleep(120);} else await sleep(50);
+          }
+          continue;
+        }
+        const i0=await ev('KC.run.i');
+        await ev(`KC.run.st.auto()`);
+        let k=0; while(k++<90&&await ev(`!!KC.run&&!KC.run.done&&KC.run.i===${i0}`)) await sleep(100);
+        if(await ev(`!!KC.run&&!KC.run.done&&KC.run.i===${i0}`)){o.stuck=s;break;}
+      }
+      await sleep(300);
+    };
+    const me=await ev('P().name'), pal='Chef Pal';
+    const snap=()=>ev(`JSON.stringify([P().kitchen.stars,P().kitchen.dishes.length,P().stats.cooked||0])`);
+
+    // 👯 picking a partner and a way to cook
+    await ev(`show('kitchen');kcBook()`); await sleep(150);
+    check('👯 the recipe book has a Cook together button', await ev(`!!document.querySelector('#kcDuoBtn')`));
+    await tapSel('#kcDuoBtn'); await sleep(200);
+    check('…it asks who is playing (the other rooms and 👤 Guest)', await ev(`!!document.querySelector('#modal [data-tg-who="${await ev('_kcPal')}"]')&&!!document.querySelector('#modal [data-tg-who="guest"]')`));
+    await tapSel(`#modal [data-tg-who="${await ev('_kcPal')}"]`); await sleep(200);
+    check('…then how: 🤝 take turns or 🏁 cook-off', await ev(`document.querySelectorAll('#modal [data-duom]').length===2`));
+    await shot('KC9-mode');
+    await tapSel('#modal [data-duom="coop"]'); await sleep(200);
+    check('🤝 the book shows a banner with both buddies (and ✖), and says to pick a recipe together', await ev(`KC.duo&&KC.duo.mode==='coop'&&!!document.querySelector('#kcBook .kc-duob')&&!!document.querySelector('#kcDuoOff')&&!document.querySelector('#kcBook .kc-special')&&!document.querySelector('#kcDuoBtn')&&/together/.test(speakLine().t)`));
+    await shot('KC9-book-duo');
+
+    // 🤝 take turns
+    const s0=await snap(), c0=await ev('P().coins'), q0=await ev(`DB.profiles.find(x=>x.id===_kcPal).coins`);
+    await ev(`KC_TEST_SEED='v197-coop';P().kitchen.level='medium';kcBook()`); await sleep(100);
+    await tapSel('#kcBook [data-rcp="fruit"]'); await sleep(250);
+    await shot('KC9-turn');
+    { const o={seen:[]}; await playAll(o);
+      const want=o.seen.map((s,i)=>i%2?pal:me);
+      check('🤝 the turns go player 1, player 2, player 1… (the chip shows whose turn)', !o.stuck&&o.turns.every((t,i)=>t.includes(want[i])), [o.seen,o.turns]);
+      check('…the spoken line starts with the name (when it fits in 20 words)', o.lines.every((l,i)=>lineOk(l))&&o.lines.filter((l,i)=>l.startsWith(want[i]+'!')).length>=Math.ceil(o.lines.length/2), o.lines); }
+    check('…the end box cheers both, pays +3 to each room (two-player coins), and offers 🍽️ Put it out and 🔁 Again', await ev(`endBoxOpen()&&/teamwork/i.test(document.querySelector('#modal').textContent)&&/Again/.test(document.querySelector('#modalBtns').textContent)&&/Put it out/.test(document.querySelector('#modalBtns').textContent)`)
+      &&await ev('P().coins')===c0+3&&await ev(`DB.profiles.find(x=>x.id===_kcPal).coins`)===q0+3, [await ev('P().coins')-c0]);
+    check('…and never changes stars, the Dish Book or the cooked count', await snap()===s0);
+    await shot('KC9-coop-end');
+
+    // 🏁 cook-off
+    await ev(`closeModal();kcBook()`); await sleep(100);
+    await tapSel('#kcDuoOff'); await sleep(150);
+    check('✖ on the banner stops cooking together', await ev(`!KC.duo&&!!document.querySelector('#kcDuoBtn')&&!!document.querySelector('#kcBook .kc-special')`));
+    await ev(`TG.p2=_kcPal;kcDuoMode()`); await sleep(150); await tapSel('#modal [data-duom="off"]'); await sleep(150);
+    await ev(`KC_TEST_SEED='v197-off';P().kitchen.level='easy';kcBook()`); await sleep(100);
+    await tapSel('#kcBook [data-rcp="pancakes"]'); await sleep(250);
+    { const o={seen:[]}; await playAll(o);
+      check(`🏁 cook-off: ${me} cooks the whole recipe first (every step is theirs)`, !o.stuck&&o.turns.every(t=>t.includes(me)), o.turns);
+      check('…then the box says it is the other player\'s turn, with ▶ and their name', await ev(`endBoxOpen()&&/is done/.test(document.querySelector('#modal').textContent)&&document.querySelector('#modalBtns .nav-go').textContent.includes(${JSON.stringify(pal)})`)); }
+    await sleep(600); await tapSel('#modalBtns .nav-go'); await sleep(250);
+    { const o={seen:[]}; await playAll(o);
+      check(`…${pal} cooks the same recipe next`, !o.stuck&&o.seen[0]==='crack'&&o.turns.every(t=>t.includes(pal)), o.turns); }
+    { const r=await ev(`(()=>{const c=[...document.querySelectorAll('#modal .kc-offc')],rib=c.map(x=>x.querySelector('.kc-ribbon').textContent);return {n:c.length,rib,cust:!!document.querySelector('#modal .kc-served svg'),again:/Again/.test(document.querySelector('#modalBtns').textContent)};})()`);
+      check('…the cook-off box: both dishes with stars, a customer tastes, and each gets a different ribbon (both win)', r.n===2&&r.rib[0]!==r.rib[1]&&r.cust&&r.again, r);
+      check('…the line is spoken cleanly and names both', lineOk(await ev('KC.line'))&&(await ev('KC.line')).includes(pal)); }
+    await shot('KC9-cookoff');
+    check('…and stars, dishes and the cooked count are still the same', await snap()===s0);
+    await ev(`closeModal();kcBook()`); await sleep(100);
+
+    // 🧸 Little mode hides 👯
+    await ev(`KC.duo=null;P().little.lock=true;LOCK.open='';save();applyLock();kcBook()`); await sleep(100);
+    check('🧸 Little mode hides 👯 Cook together', await ev(`getComputedStyle(document.querySelector('#kcDuoBtn')).display==='none'`));
+    await ev(`P().little.lock=false;save();applyLock()`);
+
+    // 🏆 prizes
+    check('🏆 12 prizes: each a prize (award, never in the Shop), valid XML, with a spot in the Kitchen', await ev(`KC_PRIZES.length===12&&new Set(KC_PRIZES).size===12&&KC_PRIZES.every(k=>DECOR[k]&&DECOR[k].award===1&&${xmlOk('DECOR[k].d()')}&&TROPHY_SPOTS[k]&&TROPHY_SPOTS[k].x>0&&TROPHY_SPOTS[k].x<1000&&(DECOR[k].wall?TROPHY_SPOTS[k].y<470:TROPHY_SPOTS[k].y<=700))`));
+    await ev(`(()=>{const p=P();p.kitchen.prizes=[];p.room6.items=p.room6.items.filter(i=>!KC_PRIZES.includes(i.type));
+      p.kitchen.stars={fruit:{easy:3,medium:3,hard:3},pancakes:{easy:3,medium:1,hard:0}};save();})()`);
+    await ev(`kcBook()`); await sleep(150);
+    check('13 stars (from before): opening the book gives the 6- and 12-star prizes into the Kitchen, once', await ev(`P().kitchen.prizes.join()==='kpWhisk,kpHat'&&P().room6.items.filter(i=>KC_PRIZES.includes(i.type)).length===2&&(kcPrizeCheck(P()).length===0)&&P().room6.items.filter(i=>KC_PRIZES.includes(i.type)).length===2`));
+    check('…the book shows the stars so far and the next prize (at 18)', await ev(`/13 \\/ 72/.test(document.querySelector('.kc-pbar').textContent)&&/18/.test(document.querySelector('.kc-pnext').textContent)`));
+    await shot('KC9-book-prizes');
+    await ev(`P().kitchen.stars.sandwich={easy:0,medium:0,hard:0};P().kitchen.stars.pancakes.medium=3;save();closeModal();KC_TEST_SEED='v197-prize';kcStart('sandwich','easy')`); await sleep(250);
+    { const o={seen:[]}; await playAll(o);
+      check('…finishing a recipe that reaches 18 stars shows the new prize on its end box', !o.stuck&&await ev(`endBoxOpen()&&!!document.querySelector('#modal .kc-prize')&&/Pancake Rug/.test(document.querySelector('#modal .kc-prize').textContent)&&P().kitchen.prizes.length===3`)); }
+    await shot('KC9-prize');
+    await ev(`closeModal()`);
+
+    // 🎁 dish gifts
+    const pg0=await ev('P().stats.dishGifts||0'), nd=await ev('P().kitchen.dishes.length');
+    await ev(`kcDishes()`); await sleep(150);
+    await tapSel('#kcDishes [data-dish]'); await sleep(200);
+    check('🎁 a dish in My Dishes has a Give button', await ev(`[...document.querySelectorAll('#modalBtns button')].some(b=>/Give/.test(b.textContent))`));
+    await ev(`[...document.querySelectorAll('#modalBtns button')].find(b=>/Give/.test(b.textContent)).click()`); await sleep(200);
+    await tapSel(`#kcGiveWho [data-to="${await ev('_kcPal')}"]`); await sleep(200);
+    check('…pick a room, see the dish, then ✔ Give it', await ev(`!!document.querySelector('#modal .gv-ask svg')&&/Give it/.test(document.querySelector('#modalBtns').textContent)`));
+    await ev(`[...document.querySelectorAll('#modalBtns button')].find(b=>/Give it/.test(b.textContent)).click()`); await sleep(200);
+    check('…it goes to their gift box as a copy (yours stays in My Dishes)', await ev(`(q=>q.gifts.length===1&&q.gifts[0].type==='dish'&&q.gifts[0].dish&&q.gifts[0].dish.r===P().kitchen.dishes.slice(-1)[0].r)(DB.profiles.find(x=>x.id===_kcPal))&&P().kitchen.dishes.length===${nd}&&P().stats.dishGifts===${pg0}+1`));
+    check('…a saved dish gift survives a reload (normalize keeps the dish)', await ev(`(()=>{const q=JSON.parse(JSON.stringify(DB.profiles.find(x=>x.id===_kcPal)));normalize(q);return q.gifts.length===1&&!!q.gifts[0].dish&&Array.isArray(q.gifts[0].dish.f);})()`));
+    { const r=await ev(`(()=>{const meId=DB.activeId;DB.activeId=_kcPal;const q=P();const n=q.room.items.length;roomNo=1;giftOpen();const it=q.room.items[q.room.items.length-1];
+        const ok=q.room.items.length===n+1&&it.type==='dish'&&!!it.dish&&${xmlOk('DECOR.dish.d(it)')}&&!!document.querySelector('#modal .gv-ask svg')&&/Chef|from/.test(document.querySelector('#modal').textContent);
+        closeModal();DB.activeId=meId;roomNo=6;save();return ok;})()`);
+      check('…opening it in their room puts the dish out there, drawn as it was made', r); }
+    await ev(`show('room')`); await sleep(100);
+
+    check('an old save: no prizes yet, and no two-player kitchen count', await ev(`(()=>{const q=JSON.parse(JSON.stringify(P()));delete q.kitchen.prizes;delete q.duo.kitchen;normalize(q);return Array.isArray(q.kitchen.prizes)&&q.kitchen.prizes.length===0&&q.duo.kitchen===0;})()`));
+
+    // 📱 an upright phone
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true}); await sleep(250);
+    await ev(`show('kitchen');TG.p2=_kcPal;KC.duo={mode:'coop',players:tgPlayers(),round:0,res:[]};kcBook()`); await sleep(200); await shot('KC9-phone-book');
+    { const bad=await ev(`[...document.querySelectorAll('#kcDuoOff,#kcDishBtn,#kcBack')].filter(b=>{const r=b.getBoundingClientRect();return !(r.height>=48&&r.width>=48&&r.right<=391&&r.left>=-1);}).map(b=>b.id)`);
+      check('📱 390 px phone: the 👯 banner and buttons fit, 48 px or more', bad.length===0&&await ev(`document.querySelector('.kc-duob').getBoundingClientRect().right<=391&&document.querySelector('.kc-pbar').getBoundingClientRect().right<=391`), bad); }
+    await ev(`KC_TEST_SEED='v197-phone';kcStart('cake','hard')`); await sleep(250); await shot('KC9-phone-turn');
+    check('📱 …while cooking, the turn chip, the step dots and 💡 stay on screen', await ev(`[...document.querySelectorAll('#kcTurn,#kcSteps i,#kcHint')].every(e=>{const r=e.getBoundingClientRect();return r.right<=391&&r.left>=-1&&r.width>0;})`));
+    await send('Emulation.setDeviceMetricsOverride',{width:1180,height:820,deviceScaleFactor:1,mobile:false}); await sleep(200);
+    check('stickers: 👯 Kitchen Team, 🎁 Sharing Chef, 🏆 Prize Chef', await ev(`['chefDuo','chefGift','chefPrize'].every(id=>(s=>!!s&&s.have(P())>=1)(STICKERS.find(s=>s.id===id)))`));
+    await ev(`KC_TEST_SEED=null;KC.duo=null;closeModal();kcStop();show('room')`);
+    check('Gift Story: v1.97 cooking together', await ev(`(g=>!!g&&g.news.length>=2)(GIFT_TIMELINE.find(g=>g.v==='1.97'))`));
+    await ev(`closeModal();{const o=JSON.parse(window._kcSaved),p=P();setBand(p,o.band);p.coins=o.coins;p.little.lock=o.lock;}LOCK.open='';TG.p2=null;save();applyEasy();roomNo=1;show('room')`);
   }
   console.log(`\n${ok} passed, ${bad} failed`);
   console.log(errors.length?'CONSOLE ERRORS:\n'+errors.join('\n'):'No console errors');

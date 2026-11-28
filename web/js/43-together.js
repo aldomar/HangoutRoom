@@ -46,6 +46,7 @@ $('#modal').addEventListener('click',e=>{
   const b=e.target.closest('[data-tg-who]'); if(!b) return;
   TG.p2=b.dataset.tgWho; closeModal(); SFX.happy();
   const g=tgPick.game; if(g==='soccer') tgSocStart(); else if(g==='memory') tgMemStart(); else if(g==='stage') tgStageOn(); else if(g==='ball') bdStart(); // ⚾ Batting Duel (section 63, v1.64)
+  else if(g==='kitchen') kcDuoMode(); // 🍳 cooking together (section 90, v1.97)
 });
 
 /* ---------- coins and counts (both rooms; a Guest gets nothing) ---------- */
