@@ -29,7 +29,7 @@ _Last updated: 2026-11-28_
     `words {w, not}`), and the smoke test checks no station names another recipe's food (the owner spotted the soup timer talking about
     cookies while testing). Fixed the 🐣 5-cup scoop. No save change. Section 4 is done; next is section 5 (orders, Chef's Choice…).
   - The owner tested v1.94 ("testing went well") and agreed section 5 as 3 PRs (answers in `PLAN.md`).
-  - ✅ v1.95 🛎️ Customers + 📅 Daily Special: branch `feature/kitchen-orders`, stacked on `feature/kitchen-recipes`. New file
+  - ✅ v1.95 🛎️ Customers + 📅 Daily Special: PR #100 on branch `feature/kitchen-orders`, stacked on `feature/kitchen-recipes`. New file
     `87-kitchen-orders.js`. An order (`KC.run.order`) asks for one thing (`KC_WANT`); stations read it with `kcWant(ctx)` and pass it to
     their maker, so it is really in the dish. +3 an order (15 a day), the special +5 once a day. Save: `kitchen.orders`, `kitchen.special`
     (defaults in `normalize()`, no new save version), a dish's `who`. Next: v1.96 🧊 Chef's Choice + 🎨 Messy Kitchen.
