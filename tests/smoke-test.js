@@ -7350,6 +7350,15 @@ let ok=0,bad=0; function check(name,cond,extra){if(cond){ok++;console.log('  ok 
     await send('Emulation.setDeviceMetricsOverride',{width:1180,height:820,deviceScaleFactor:1,mobile:false}); await sleep(200);
     check('stickers: 🧊 Chef\'s Choice and 🎨 Messy Chef', await ev(`['chefChoice','chefMessy'].every(id=>(s=>!!s&&s.have(P())>=1)(STICKERS.find(s=>s.id===id)))`));
     await ev(`KC_TEST_SEED=null;closeModal();kcStop();show('room')`);
+    // 🗂️ the sorting counter stops at the total (the owner saw "7 / 6" for a moment after the last one)
+    { const bad=[];
+      for(const L of ['easy','medium','hard']){
+        await ev(`closeModal();KC_TEST_SEED='v196-sort-${L}';show('kitchen');kcStart('sundae','${L}');while(KC.run.steps[KC.run.i]!=='sort')kcNext();`); await sleep(150);
+        const t=await ev(`KC.run.st.auto(),[...document.querySelectorAll('#kcStage text')].map(t=>t.textContent).find(x=>/^\\d+ \\/ \\d+$/.test(x))||''`);
+        const m=/^(\d+) \/ (\d+)$/.exec(t); if(!m||+m[1]!==+m[2]) bad.push(L+': '+t);
+      }
+      check('🗂️ sorting: after the last one the counter says N / N (never one more)', bad.length===0, bad); }
+    await ev(`closeModal();kcStop();show('room')`);
     check('Gift Story: v1.96 Chef\'s Choice', await ev(`(g=>!!g&&g.news.length>=2)(GIFT_TIMELINE.find(g=>g.v==='1.96'))`));
     await ev(`closeModal();{const o=JSON.parse(window._kcSaved),p=P();setBand(p,o.band);p.coins=o.coins;p.little.lock=o.lock;}LOCK.open='';save();applyEasy();roomNo=1;show('room')`);
   }
