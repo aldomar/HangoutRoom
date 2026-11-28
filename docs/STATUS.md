@@ -22,6 +22,12 @@ _Last updated: 2026-11-28_
     the book uses each recipe's `sample`). `kcMake(id, lvl, r, o)` takes a recipe's own things (flour, eggs, rows). 🍳 Flip runs
     requestAnimationFrame only while it is on screen and stops for ⏸️ (`NAV_HOLD`). No save change.
     Next: 🥪 Sandwich Shop (spread, stack in order, cut shapes, serve).
+  - ✅ v1.94 🎂 the other six recipes (owner: "complete the remaining recipes in the next PR"): branch `feature/kitchen-recipes`,
+    stacked on `feature/kitchen-pancakes`. New files `84-kitchen-pantry.js`, `85-kitchen-stations3.js`, `86-kitchen-stations4.js`.
+    Every station has `auto()` (the smoke test plays all 6 × 3 through it, plus real touches for each new gesture). A station that
+    looks or talks differently per recipe reads `kcRid(ctx)`; makers take the recipe's own things (`time {food}`, `parts {share}`,
+    `words {w, not}`), and the smoke test checks no station names another recipe's food (the owner spotted the soup timer talking about
+    cookies while testing). Fixed the 🐣 5-cup scoop. No save change. Section 4 is done; next is section 5 (orders, Chef's Choice…).
 - **🎁 The children have the app (2026-11-26).** Their first requests are **Phase 16** (`PLAN.md`). Two PRs:
   - ✅ v1.82 💜 Content Pack 6: built, PR open (branch `feature/pack6`, from `main`). New file `74-pack6.js`: 6 coloring pages
     (axolotl, whale shark, dino pup, jellyfish, sea turtle, star pony), the purple Axolotl Plush and the Dino Pup Plush, purple pop-its +

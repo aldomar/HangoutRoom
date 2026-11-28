@@ -1604,6 +1604,12 @@ Sections (one PR each unless noted):
    - ✅ **v1.93 🥞 Pancake Stack** (branch `feature/kitchen-pancakes`, stacked on `feature/kitchen-challenges`): new file
      `83-kitchen-pancakes.js` with the stations 🥚 crack, 🥄 scoop, 🥛 pour, 🌀 stir, 🍳 flip and 🫐 tops, and the stack dish
      (`KC_DISH_ART`). Easy 4 / Medium 5 / Hard 6 steps. No save change.
+   - ✅ **v1.94 the other six recipes** (branch `feature/kitchen-recipes`, stacked on `feature/kitchen-pancakes`; the owner asked for
+     them in one PR): new files `84-kitchen-pantry.js` (their food, toppings, layers, cookies, cakes and dish pictures),
+     `85-kitchen-stations3.js` (🖌️ spread, 🥪 stack, 🔪 slice, 📏 roll, ⏲️ oven, 🌸 words, 🤝 share, 🔢 steps) and
+     `86-kitchen-stations4.js` (🍲 pot, 🗂️ sort, 🥤 blend, 🍨 ice cream, ⭐ cutters, 🍪 tray, 🕯️ candles, 🍕 half-and-quarter toppings);
+     3 more makers (`pot icecream candles`); wash, peel, chop and stir have a soup version. Every station has `auto()` for the
+     smoke test's play-throughs of all 8 recipes × 3 levels. No save change. **Section 4 is done.**
 5. **Replay layer:** customers at the 🛎️ order window (the friends from the games: Mochi, Boo, Bolt, Zip…), 🧊 Chef's Choice at the
    fridge (Free Play with a twist), variants, Messy Kitchen sandbox, a Daily Special (+5 once a day, no streak), 👯 co-op and
    cook-off (`tgPick`, `tgPay`), star prizes (`award:1`), giving a dish as a gift (on one iPad; gift codes can't carry a dish).

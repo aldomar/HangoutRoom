@@ -14,6 +14,8 @@
    The fruit from each step is added to ctx.dish.f, so the plated dish shows what she really made.
    The bowl's and the plate's puzzles come from the challenge makers (KC_MAKERS, section 82, v1.92).
    The smoke test reads a few answers from the handles (chop n, bowl need/tray, plate order/rim); nothing else uses them.
+   Since v1.94 each also has auto() (plays it right, for the smoke test's play-throughs), and wash, peel and chop have a
+   🍲 Veggie Soup version (kcSoup: a carrot or potato to wash, a carrot to peel and chop).
    ===================================================================== */
 const kcInt=(r,a,b)=>a+Math.floor(r()*(b-a+1));
 const kcPick=(r,a)=>a[Math.floor(r()*a.length)];
@@ -33,16 +35,17 @@ function kcPointer(svg,o){
   svg.addEventListener('pointerup',end); svg.addEventListener('pointercancel',end);
 }
 const kcSplash=()=>noise(0.3,0.08,2400,700);
+const kcSoup=ctx=>!!(ctx.run&&ctx.run.r&&ctx.run.r.id==='soup');
 const kcChop=()=>{noise(0.05,0.22,1600,300);tone(300,0.06,'triangle',0.08,180);};
 
 /* ---------- 🫧 Wash ---------- */
 const KC_WASH_EMO={apple:'🍎',pear:'🍐',peach:'🍑',carrot:'🥕',potato:'🥔'};
 KC_STATIONS.wash={start(ctx){
-  const r=ctx.rnd, L=ctx.lvl, free=!!ctx.free;
+  const r=ctx.rnd, L=ctx.lvl, free=!!ctx.free, soup=kcSoup(ctx);
   let W, item, spots, back=false, alive=true, bub=0, squeak=0, total=0;
   const sides=()=>new Set(spots.filter(s=>s.dirt>0).map(s=>s.back));
   function newItem(){
-    item=free?kcPick(r,KC_WASH_FRUIT.concat('carrot','potato')):kcPick(r,KC_WASH_FRUIT); W=KC_WASH[item]; back=false;
+    item=free?kcPick(r,KC_WASH_FRUIT.concat('carrot','potato')):soup?kcPick(r,['carrot','potato']):kcPick(r,KC_WASH_FRUIT); W=KC_WASH[item]; back=false;
     const n=free?kcInt(r,3,5):L==='easy'?kcInt(r,2,3):L==='medium'?kcInt(r,4,5):6;
     const nb=free?kcInt(r,0,2):L==='easy'?0:L==='medium'?kcInt(r,1,2):3;
     spots=[]; let tries=0;
@@ -89,7 +92,7 @@ KC_STATIONS.wash={start(ctx){
     if(!left.size){
       const g=$('#kcWashG'); if(g) g.classList.add('kc-shine'); kcSplash();
       if(free){SFX.happy();toast(`✨ Squeaky clean ${W.name}!`);setTimeout(()=>{if(alive&&ctx.live())newItem();},1300);return;}
-      const piece={apple:'apple',pear:'pear',peach:'peach'}[item]||'apple'; ctx.dish.f.push(piece,piece);
+      if(soup) ctx.dish.f.push(item); else {const piece={apple:'apple',pear:'pear',peach:'peach'}[item]||'apple'; ctx.dish.f.push(piece,piece);}
       ctx.done(); return;
     }
     if(!left.has(back)){ctx.say('↻ Turn it around! More dirt on the back.','Turn it around! There is more dirt on the back.');kcPulse($('#kcTurn'));}
@@ -101,7 +104,7 @@ KC_STATIONS.wash={start(ctx){
   ctx.tools.innerHTML=free||L!=='easy'?`<button class="btn ghost kc-tool" id="kcTurn" aria-label="Turn it around">↻ <span class="tn">Turn</span></button>`:'';
   const tb=$('#kcTurn'); if(tb) tb.onclick=turn;
   newItem();
-  return {stop(){alive=false;},hint(){
+  return {item:()=>item,stop(){alive=false;},auto(){[false,true].forEach(side=>{if(!spots.some(s=>s.back===side&&s.dirt>0))return;back=side;draw();spots.forEach((s,i)=>{if(s.back===side&&s.dirt>0)clean(i,1);});});},hint(){
     const h=spots.findIndex(s=>s.dirt>0&&s.back===back);
     if(h>=0){kcPulse(ctx.stage.querySelector(`[data-spot="${h}"]`));tell('Rub the brown spots.');}
     else{kcPulse($('#kcTurn'));tell('Turn it around.');}}};
@@ -115,17 +118,20 @@ function kcBanEdge(u){const pts=[];for(let y=KC_BAN_TOP;y<=KC_BAN_BOT;y+=17.5)pt
 function kcStripPath(u0,u1){const a=kcBanEdge(u0),b=kcBanEdge(u1).reverse();return 'M'+a.concat(b).map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L')+'Z';}
 KC_STATIONS.peel={start(ctx){
   const L=ctx.lvl, N=L==='easy'?3:L==='medium'?4:5, strips=Array(N).fill(0); // 0 on, 1 lifted, 2 off
+  const soup=kcSoup(ctx), C=soup?{in:'#ff9f4a',skin:'#e07a2a',nm:'carrot',em:'🥕'}:{in:'#fff3c4',skin:'#ffd93b',nm:'banana',em:'🍌'};
   let alive=true, touched=new Set(), start=null, arrows=L!=='hard';
   const flesh=kcStripPath(-0.92,0.92);
   function draw(){
-    const svg=kcSvgIn(ctx,`<g transform="translate(400 262)"><path d="${flesh}" fill="#fff3c4" ${kcL(4)}/>`
-      +`<path d="M${(kcBanX(KC_BAN_TOP)-8).toFixed(0)} ${KC_BAN_TOP-28} h16 v30 h-16Z" fill="#7a5a2a" ${kcL(3)}/>`
+    const tx=(kcBanX(KC_BAN_TOP)).toFixed(0);
+    const svg=kcSvgIn(ctx,`<g transform="translate(400 262)"><path d="${flesh}" fill="${C.in}" ${kcL(4)}/>`
+      +(soup?`<path d="M${tx} ${KC_BAN_TOP} l-22 -44 M${tx} ${KC_BAN_TOP} v-50 M${tx} ${KC_BAN_TOP} l22 -44" stroke="#3f9a4d" stroke-width="10" stroke-linecap="round"/>`
+        :`<path d="M${(kcBanX(KC_BAN_TOP)-8).toFixed(0)} ${KC_BAN_TOP-28} h16 v30 h-16Z" fill="#7a5a2a" ${kcL(3)}/>`)
       +strips.map((s,k)=>{const u0=-1+2*k/N,u1=-1+2*(k+1)/N, mid=(u0+u1)/2;
         return `<g class="kc-strip${s===1?' lift':''}${s===2?' off':''}" data-strip="${k}" style="--r:${mid<0?-118:118}deg;--l:${mid<0?-10:10}deg">`
-          +`<path d="${kcStripPath(u0,u1)}" fill="#ffd93b" ${kcL(3.5)}/>`
+          +`<path d="${kcStripPath(u0,u1)}" fill="${C.skin}" ${kcL(3.5)}/>`
           +(arrows&&s!==2?`<path class="kc-arrow" d="M${(kcBanX(-110)+mid*kcBanW(-110)).toFixed(0)} -140 v46 m-10 -12 l10 12 l10 -12" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:'')
           +`</g>`;}).join('')
-      +`<circle cx="${kcBanX(KC_BAN_BOT).toFixed(0)}" cy="${KC_BAN_BOT+2}" r="7" fill="#5a3a1e"/></g>`,[250,40,300,460]);
+      +(soup?'':`<circle cx="${kcBanX(KC_BAN_BOT).toFixed(0)}" cy="${KC_BAN_BOT+2}" r="7" fill="#5a3a1e"/>`)+`</g>`,[250,40,300,460]);
     kcPointer(svg,{down:(pt,e)=>{start=pt;touched=new Set();add(e);},move:(pt,e)=>add(e),up:(pt,m)=>release(pt,m)});
   }
   function add(e){const el=document.elementFromPoint(e.clientX,e.clientY), g=el&&el.closest&&el.closest('[data-strip]');if(g)touched.add(+g.dataset.strip);ctx.touch();}
@@ -136,7 +142,7 @@ KC_STATIONS.peel={start(ctx){
     if(moved<14){ // a tap
       const k=ks[0];
       if(L==='easy'||strips[k]===1){off(k);peeled();}
-      else {strips[k]=1;draw();SFX.click();ctx.say('🍌 Tap it again, or swipe down ⬇️','Tap it again, or swipe down.');}
+      else {strips[k]=1;draw();SFX.click();ctx.say(`${C.em} Tap it again, or swipe down ⬇️`,'Tap it again, or swipe down.');}
       return;
     }
     if(L==='easy'||(dy>30&&Math.abs(dy)>=Math.abs(dx)*0.5)){ks.forEach(off);peeled(ks.length);return;}
@@ -145,22 +151,22 @@ KC_STATIONS.peel={start(ctx){
       if(ctx.help()||n>=2){arrows=true;ks.forEach(off);peeled(ks.length);} else {arrows=true;draw();}
       return;
     }
-    ctx.say('🍌 Swipe down the peel ⬇️','Swipe down the yellow peel.');
+    ctx.say(`${C.em} Swipe down the peel ⬇️`,'Swipe down the peel.');
   }
   function peeled(n){
     draw(); noise(0.12,0.12,900,300); tone(500,0.08,'triangle',0.08,320); vibrate(10);
-    if(n>1&&n===N) toast('🍌 One long swipe! Wow!');
+    if(n>1&&n===N) toast(`${C.em} One long swipe! Wow!`);
     if(strips.every(s=>s===2)){
       setTimeout(()=>{if(!alive)return;ctx.stage.querySelectorAll('.kc-strip').forEach(g=>g.classList.add('gone'));},450);
-      if(L==='easy') ctx.dish.f.push('banana','banana','banana');
+      if(L==='easy'&&!soup) ctx.dish.f.push('banana','banana','banana');
       ctx.done();
     }
   }
-  if(L==='easy') ctx.say('🍌 Peel the banana! Swipe or tap the peel.','Peel the banana. Swipe or tap the yellow peel.');
-  else if(L==='medium') ctx.say('🍌 Peel the banana: swipe down from the top ⬇️','Peel the banana. Swipe down from the top.');
-  else ctx.say('🍌 Peel the banana. Which way does peel come off?','Peel the banana. Which way does the peel come off?');
+  if(L==='easy') ctx.say(`${C.em} Peel the ${C.nm}! Swipe or tap the peel.`,`Peel the ${C.nm}. Swipe or tap the peel.`);
+  else if(L==='medium') ctx.say(`${C.em} Peel the ${C.nm}: swipe down from the top ⬇️`,`Peel the ${C.nm}. Swipe down from the top.`);
+  else ctx.say(`${C.em} Peel the ${C.nm}. Which way does peel come off?`,`Peel the ${C.nm}. Which way does the peel come off?`);
   draw();
-  return {stop(){alive=false;},hint(){const k=strips.findIndex(s=>s!==2);if(k<0)return;arrows=true;draw();kcPulse(ctx.stage.querySelector(`[data-strip="${k}"]`));tell('Swipe down from the top.');}};
+  return {stop(){alive=false;},auto(){if(strips.every(s=>s===2))return;strips.forEach((s,k)=>off(k));peeled(N);},hint(){const k=strips.findIndex(s=>s!==2);if(k<0)return;arrows=true;draw();kcPulse(ctx.stage.querySelector(`[data-strip="${k}"]`));tell('Swipe down from the top.');}};
 }};
 
 /* ---------- 🔪 Chop ---------- */
@@ -169,6 +175,7 @@ KC_STATIONS.chop={start(ctx){
   const r=ctx.rnd, L=ctx.lvl, N=kcInt(r,3,4); // pieces
   const len=KC_CH_B-KC_CH_A, guides=Array.from({length:N-1},(_,i)=>KC_CH_A+len*(i+1)/N);
   let cuts=[], showG=L==='medium', snap=L==='medium', alive=true, start=null, busy=false;
+  const soup=kcSoup(ctx), C=soup?{in:'#ff9f4a',ln:'#ffc48a',end:'#ffb36b',nm:'carrot',f:'carrot'}:{in:'#fff3c4',ln:'#f2df9a',end:'#fbe58a',nm:'banana',f:'banana'};
   function draw(slash){
     const xs=[KC_CH_A].concat(cuts.slice().sort((a,b)=>a-b),[KC_CH_B]), pcs=[];
     for(let i=0;i<xs.length-1;i++) pcs.push([xs[i],xs[i+1]]);
@@ -176,10 +183,10 @@ KC_STATIONS.chop={start(ctx){
     const svg=kcSvgIn(ctx,`<defs><clipPath id="kcBanC"><rect x="${KC_CH_A}" y="${KC_CH_Y-40}" width="${len}" height="80" rx="40"/></clipPath></defs>`
       +`<rect x="90" y="150" width="620" height="200" rx="26" fill="#d9a46d" ${kcL(4)}/><rect x="110" y="168" width="580" height="164" rx="18" fill="#e8b97a"/>`
       +`<circle cx="672" cy="190" r="10" fill="#c98b52" ${kcL(3)}/>`
-      +pcs.map(([a,b],i)=>`<g transform="translate(${((i-mid)*spread).toFixed(0)} 0)"><g clip-path="url(#kcBanC)"><rect x="${a}" y="${KC_CH_Y-42}" width="${b-a}" height="84" fill="#fff3c4"/>`
-        +`<path d="M${a} ${KC_CH_Y-14} H${b} M${a} ${KC_CH_Y+14} H${b}" stroke="#f2df9a" stroke-width="3"/></g>`
-        +(a>KC_CH_A?`<ellipse cx="${a}" cy="${KC_CH_Y}" rx="7" ry="36" fill="#fbe58a" ${kcL(2)}/>`:`<circle cx="${KC_CH_A+6}" cy="${KC_CH_Y}" r="7" fill="#7a5a2a"/>`)
-        +(b<KC_CH_B?`<ellipse cx="${b}" cy="${KC_CH_Y}" rx="7" ry="36" fill="#fbe58a" ${kcL(2)}/>`:'')+`</g>`).join('')
+      +pcs.map(([a,b],i)=>`<g transform="translate(${((i-mid)*spread).toFixed(0)} 0)"><g clip-path="url(#kcBanC)"><rect x="${a}" y="${KC_CH_Y-42}" width="${b-a}" height="84" fill="${C.in}"/>`
+        +`<path d="M${a} ${KC_CH_Y-14} H${b} M${a} ${KC_CH_Y+14} H${b}" stroke="${C.ln}" stroke-width="3"/></g>`
+        +(a>KC_CH_A?`<ellipse cx="${a}" cy="${KC_CH_Y}" rx="7" ry="36" fill="${C.end}" ${kcL(2)}/>`:soup?`<path d="M${KC_CH_A+10} ${KC_CH_Y} l-40 -26 M${KC_CH_A+10} ${KC_CH_Y} h-46 M${KC_CH_A+10} ${KC_CH_Y} l-40 26" stroke="#3f9a4d" stroke-width="9" stroke-linecap="round"/>`:`<circle cx="${KC_CH_A+6}" cy="${KC_CH_Y}" r="7" fill="#7a5a2a"/>`)
+        +(b<KC_CH_B?`<ellipse cx="${b}" cy="${KC_CH_Y}" rx="7" ry="36" fill="${C.end}" ${kcL(2)}/>`:'')+`</g>`).join('')
       +`<rect x="${KC_CH_A}" y="${KC_CH_Y-40}" width="${len}" height="80" rx="40" fill="none" ${kcL(4)} opacity="${cuts.length?0:1}"/>`
       +(showG?guides.map((x,i)=>cuts.some(c=>Math.abs(c-x)<2)?'':`<path class="kc-guide" data-g="${i}" d="M${x} ${KC_CH_Y-62} V${KC_CH_Y+62}" stroke="#fff" stroke-width="5" stroke-dasharray="10 9" stroke-linecap="round"/>`).join(''):'')
       +(slash!=null?`<path class="kc-slash" d="M${slash} ${KC_CH_Y-80} V${KC_CH_Y+80}" stroke="#fff" stroke-width="8" stroke-linecap="round"/>`:''));
@@ -203,14 +210,14 @@ KC_STATIONS.chop={start(ctx){
     // all the cuts are made
     const xs=[KC_CH_A].concat(cuts.slice().sort((a,b)=>a-b),[KC_CH_B]), size=len/N;
     const ok=snap||xs.slice(1).every((b,i)=>Math.abs(b-xs[i]-size)<=size*0.22);
-    if(ok){ctx.dish.f.push(...Array(N).fill('banana'));ctx.done();return;}
+    if(ok){ctx.dish.f.push(...Array(N).fill(C.f));ctx.done();return;}
     busy=true; const n=ctx.miss('Hmm, some pieces are bigger than others! Try again.');
     setTimeout(()=>{if(!alive)return;busy=false;cuts=[];if(n>=2){showG=true;snap=true;ctx.say(`🔪 Cut on the lines: ${N} equal pieces.`,`Cut on the lines to make ${N} equal pieces.`);}draw();},1100);
   }
-  if(L==='medium') ctx.say('🔪 Cut the banana on the dotted lines!','Cut the banana on the dotted lines. Swipe down or tap.');
-  else ctx.say(`🔪 Cut the banana into ${N} equal pieces.`,`Cut the banana into ${N} equal pieces. Make them all the same size.`);
+  if(L==='medium') ctx.say(`🔪 Cut the ${C.nm} on the dotted lines!`,`Cut the ${C.nm} on the dotted lines. Swipe down or tap.`);
+  else ctx.say(`🔪 Cut the ${C.nm} into ${N} equal pieces.`,`Cut the ${C.nm} into ${N} equal pieces. Make them all the same size.`);
   draw();
-  return {n:N,stop(){alive=false;},hint(){
+  return {n:N,stop(){alive=false;},auto(){guides.forEach(g=>{if(busy||cuts.some(c=>Math.abs(c-g)<2))return;start={x:g,y:KC_CH_Y-60};release({x:g,y:KC_CH_Y+60},120);});},hint(){
     if(showG){kcPulse(ctx.stage.querySelector('.kc-guide'));tell('Cut on the dotted lines.');return;}
     const svg=ctx.stage.querySelector('svg'); if(!svg) return;
     svg.insertAdjacentHTML('beforeend',guides.map(x=>`<path class="kc-tick" d="M${x} ${KC_CH_Y-74} v20" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`).join(''));
@@ -286,7 +293,8 @@ KC_STATIONS.bowl={start(ctx){
   }
   function finish(){fixed=true;ctx.dish.f.push(...inB);ctx.done();}
   ctx.say(shown,spoken); draw();
-  return {need:()=>need.map(n=>({key:n.key,n:n.n,col:n.col||''})),tray:()=>tray.map(t=>({id:t.id,i:t.i,out:t.out})),stop(){alive=false;},hint(){
+  return {need:()=>need.map(n=>({key:n.key,n:n.n,col:n.col||''})),tray:()=>tray.map(t=>({id:t.id,i:t.i,out:t.out})),stop(){alive=false;},
+    auto(){need.forEach(nd=>{while(!fixed&&have(nd)<nd.n){const t=tray.find(x=>!x.out&&nd.test(x.id)&&KC_FOOD[x.id].kind!=='veg');if(!t)break;putIn(t.i);}});if(!fixed&&L==='hard')check();},hint(){
     if(L==='hard'){showNeed=true;counters();tell(hardWords);return;}
     const nd=need.find(n=>have(n)<n.n); if(!nd) return; const t=tray.find(x=>!x.out&&nd.test(x.id));
     if(t) kcPulse(ctx.stage.querySelector(`[data-ti="${t.i}"]`)); tell(`We need ${nd.n}. You have ${have(nd)}.`);}};
@@ -350,11 +358,13 @@ KC_STATIONS.plate={start(ctx){
     }
     ctx.done();
   }
-  if(L==='easy') ctx.say('✨ Decorate your salad! Tap a topping.','Decorate your salad! Tap a topping, then tap done.');
+  const what=kcRid(ctx)==='sundae'?'sundae':'salad'; // 🍨 since v1.94 the sundae is decorated here too
+  if(L==='easy') ctx.say(`✨ Decorate your ${what}! Tap a topping.`,`Decorate your ${what}! Tap a topping, then tap done.`);
   else if(L==='medium') ctx.say('✨ Make it look like the order card!',`Copy the order card: ${orderWords()}. Then tap done.`);
   else ctx.say('✨ Finish the pattern around the bowl!','Finish the pattern around the bowl. What comes next?');
   draw(); tools();
-  return {order:()=>order,rim:()=>rim,stop(){alive=false;},hint(){
+  return {order:()=>order,rim:()=>rim,stop(){alive=false;},
+    auto(){if(rim)while(D.rim.length<KC_RIM_N)addTop(rim[D.rim.length]);if(order)order.forEach(o=>{for(let i=cnt(o.k);i<o.n;i++)addTop(o.k);});else if(!D.c.length)addTop(KC_TOP_IDS[0]);check();},hint(){
     if(rim&&D.rim.length<KC_RIM_N){kcPulse(ctx.tools.querySelector(`[data-top="${rim[D.rim.length]}"]`));tell('Look at the pattern. Say it out loud!');return;}
     if(order){const o=order.find(x=>cnt(x.k)!==x.n);if(o){kcPulse(ctx.tools.querySelector(`[data-top="${o.k}"]`));tell(`The card says ${o.n}. You have ${cnt(o.k)}.`);return;}}
     kcPulse(ctx.tools.querySelector('.kc-tops')); tell('Tap a topping.');}};

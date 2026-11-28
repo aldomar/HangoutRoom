@@ -110,7 +110,9 @@ KC_STATIONS.crack={start(ctx){
     else ctx.say(`🥚 Crack ${need} eggs! Tap, tap, then pull apart.`,`Crack ${need} eggs into the bowl. Tap each one two times, then pull it apart.`);
   }
   draw(); prompt();
-  return {need:()=>ask?0:need,ask:()=>ask?ask.answer:'',egg:()=>egg,bits:()=>bits.filter(x=>!x.out).length,stop(){alive=false;},hint(){
+  return {need:()=>ask?0:need,ask:()=>ask?ask.answer:'',egg:()=>egg,bits:()=>bits.filter(x=>!x.out).length,stop(){alive=false;},
+    auto(){if(ask)answer(ask.answer);const t=setInterval(()=>{if(!alive||egg>=need){clearInterval(t);return;}if(busy)return;
+      const k=bits.findIndex(b=>!b.out);if(k>=0){bits[k].out=true;draw();if(bits.every(x=>x.out))nextEgg();return;}split();},120);},hint(){
     if(ask){kcPulse(ctx.tools.querySelector(`[data-ans="${ask.answer}"]`));tell(ask.hint);return;}
     if(bits.some(x=>!x.out)){kcPulse(ctx.stage.querySelector('[data-bit]'));tell('Tap the bits of shell.');return;}
     kcPulse(ctx.stage.querySelector('[data-egg]'));tell('Tap the egg two times, then pull it apart.');}};
@@ -150,7 +152,7 @@ KC_STATIONS.scoop={start(ctx){
   function pour(s){
     if(fixed||!pz.scoops.includes(s)) return;
     if(L==='easy'&&total()+s>pz.q){ctx.miss(`That's enough! ${kcCups(pz.q)} is just right.`);draw();return;}
-    if(total()+s>16){toast('The bowl is full! Tap ↩ to empty it.');draw();return;}
+    if(total()+s>Math.max(16,pz.q+4)){toast('The bowl is full! Tap ↩ to empty it.');draw();return;} // room for the biggest recipe (🐣 up to 5 cups)
     used[s]++; puff=true; dip=s; noise(0.25,0.07,900,400); tone(380+total()*20,0.06,'sine',0.06); vibrate(8); draw();
     if(L==='easy'&&total()===pz.q){fixed=true;ctx.done();}
   }
@@ -161,7 +163,8 @@ KC_STATIONS.scoop={start(ctx){
     if(n>=2){fixed=true;Object.assign(used,pz.answer);draw();toast(`✨ Here is ${kcCups(pz.q)}!`);setTimeout(()=>{if(alive)ctx.done();},1300);}
   }
   ctx.say(pz.shown,pz.say); draw();
-  return {q:pz.q,scoops:pz.scoops.slice(),answer:Object.assign({},pz.answer),used:()=>Object.assign({},used),stop(){alive=false;},hint(){
+  return {q:pz.q,scoops:pz.scoops.slice(),answer:Object.assign({},pz.answer),used:()=>Object.assign({},used),stop(){alive=false;},
+    auto(){if(fixed)return;pz.scoops.forEach(s=>{used[s]=0;});Object.entries(pz.answer).forEach(([s,n])=>{for(let i=0;i<n;i++)pour(+s);});if(!fixed)check();},hint(){
     kcPulse(ctx.stage.querySelector('[data-sc]')); tell(pz.hint);}};
 }};
 
@@ -213,18 +216,19 @@ KC_STATIONS.pour={start(ctx){
   if(L==='hard') ctx.say(`🥛 Pour ${kcCups(t)} of milk. Hold to pour!`,`Pour ${kcCupsSay(t)} of milk. Press and hold to pour, then let go.`);
   else ctx.say(`🥛 Pour the milk up to the ⭐ line. Hold to pour!`,'Pour the milk up to the star line. Press and hold to pour, then let go.');
   draw();
-  return {t,lvl:()=>lvl,stop(){alive=false;hold=false;cancelAnimationFrame(raf);},hint(){
+  return {t,lvl:()=>lvl,stop(){alive=false;hold=false;cancelAnimationFrame(raf);},auto(){lvl=t;upd();check();},hint(){
     showLine=L!=='hard'; kcPulse($('#pcPourDone')); tell('Look at the lines on the cup. Each small line is a quarter cup.');}};
 }};
 
 /* ---------- 🌀 Stir the batter ---------- */
 const PC_LUMPS=[[-130,-8],[-80,10],[-40,-14],[0,6],[40,-6],[80,12],[120,-4],[-100,-20],[60,-22],[-10,20]];
 KC_STATIONS.stir={start(ctx){
-  const L=ctx.lvl, turns=L==='easy'?2:L==='medium'?3:4, need=turns*2*Math.PI;
+  const L=ctx.lvl, turns=L==='easy'?2:L==='medium'?3:4, need=turns*2*Math.PI, soup=kcRid(ctx)==='soup'; // 🍲 since v1.94 the soup is stirred too
+  const C0=soup?'#ffd9a0':'#f3e2b3', C1=soup?'#ff9f4a':'#ffd56b';
   let acc=0, lastA=null, alive=true, fixed=false, buzz=0;
   const frac=()=>Math.min(1,acc/need);
   function draw(){
-    const inner=`<ellipse id="pcBatter" cx="400" cy="258" rx="186" ry="38" fill="${pcMix('#f3e2b3','#ffd56b',frac())}"/>`
+    const inner=`<ellipse id="pcBatter" cx="400" cy="258" rx="186" ry="38" fill="${pcMix(C0,C1,frac())}"/>`
       +PC_LUMPS.map(([x,y],i)=>`<g class="pc-lump" data-lump="${i}" transform="translate(${400+x} ${258+y})"><ellipse rx="14" ry="8" fill="#fff8e6" ${kcL(2.5)}/></g>`).join('');
     const svg=kcSvgIn(ctx,pcBowl(inner)+`<g id="pcSpoon" transform="translate(520 236)"><g transform="rotate(-25)"><rect x="-8" y="-170" width="16" height="160" rx="8" fill="#c98b52" ${kcL(3)}/>`
       +`<ellipse rx="24" ry="32" fill="#c98b52" ${kcL(3)}/></g></g>`,[180,40,440,420]);
@@ -239,14 +243,15 @@ KC_STATIONS.stir={start(ctx){
     upd(); if(frac()>=1&&!fixed){fixed=true;SFX.pop();const b=$('#pcBatter');if(b)b.classList.add('kc-shine');ctx.done();}
   }
   function upd(){
-    const f=frac(), b=$('#pcBatter'); if(b) b.setAttribute('fill',pcMix('#f3e2b3','#ffd56b',f));
+    const f=frac(), b=$('#pcBatter'); if(b) b.setAttribute('fill',pcMix(C0,C1,f));
     ctx.stage.querySelectorAll('[data-lump]').forEach(g=>{const i=+g.dataset.lump;g.setAttribute('opacity',f>(i+1)/(PC_LUMPS.length+1)?'0':'1');});
     const bar=$('#pcStirBar'); if(bar) bar.style.width=(f*100).toFixed(0)+'%';
   }
   function tools(){ctx.tools.innerHTML=`<div class="pc-bar" aria-hidden="true">🌀<span><i id="pcStirBar"></i></span>✨</div>`;}
-  ctx.say(`🌀 Stir in big circles! Get the lumps out.`,'Stir the batter in big circles until the lumps are gone. Tapping works too.');
+  if(soup) ctx.say('🌀 Stir the soup in big circles!','Stir the soup in big circles while it cooks. Tapping works too.');
+  else ctx.say(`🌀 Stir in big circles! Get the lumps out.`,'Stir the batter in big circles until the lumps are gone. Tapping works too.');
   draw();
-  return {turns,frac,stop(){alive=false;},hint(){kcPulse($('#pcSpoon'));tell('Move your finger round and round in the bowl.');}};
+  return {turns,frac,stop(){alive=false;},auto(){while(!fixed)add(Math.PI/2);},hint(){kcPulse($('#pcSpoon'));tell('Move your finger round and round in the bowl.');}};
 }};
 
 /* ---------- 🍳 Cook & flip ---------- */
@@ -349,13 +354,17 @@ KC_STATIONS.flip={start(ctx){
 const PC_TOP_C={x:400,y:250,r:196};
 const PC_SPOTS=[];for(let rw=0;rw<3;rw++)for(let c=0;c<5;c++)PC_SPOTS.push({x:400+(c-2)*68,y:250+(rw-1)*84,rw,c});
 KC_STATIONS.tops={start(ctx){
-  const r=ctx.rnd, L=ctx.lvl, pz=kcMake('tops',L,r,{rows:1}), k=PC_TOP_OF[pz.thing]||'blueberry', T=KC_TOPS[k];
+  const r=ctx.rnd, L=ctx.lvl, pizza=kcRid(ctx)==='pizza'; // 🍕 since v1.94: pizza toppings (🧠 Hard: a half and a quarter, section 86)
+  if(pizza&&L==='hard') return kcFracTops(ctx,kcMake('tops','hard',r));
+  const pz=kcMake('tops',L,r,pizza?{things:KC_PIZZA_TOP_THINGS}:{rows:1}), k=PC_TOP_OF[pz.thing]||'blueberry', T=KC_TOPS[k];
   let on=new Set(), alive=true, fixed=false, drag=null;
   const rowsOk=()=>{const per=[0,1,2].map(rw=>[...on].filter(i=>PC_SPOTS[i].rw===rw).length).filter(n=>n>0);return per.length===pz.rows&&per.every(n=>n===pz.cols);};
   function draw(){
     const C=PC_TOP_C;
-    const svg=kcSvgIn(ctx,`<circle cx="${C.x}" cy="${C.y}" r="${C.r+34}" fill="#fff6e8" ${kcL(4)}/><circle cx="${C.x}" cy="${C.y}" r="${C.r}" fill="#e3a24a" ${kcL(4)}/>`
-      +`<circle cx="${C.x}" cy="${C.y}" r="${C.r-16}" fill="#f2c06d"/>`
+    const svg=kcSvgIn(ctx,(pizza?`<circle cx="${C.x}" cy="${C.y}" r="${C.r+10}" fill="#d99a52" ${kcL(4)}/><circle cx="${C.x}" cy="${C.y}" r="${C.r-12}" fill="#e0443a"/>`
+        +[[-60,-50,46],[50,40,52],[70,-70,30],[-50,80,38]].map(([x,y,q])=>`<circle cx="${C.x+x}" cy="${C.y+y}" r="${q}" fill="#fff1a8" opacity=".8"/>`).join('')
+      :`<circle cx="${C.x}" cy="${C.y}" r="${C.r+34}" fill="#fff6e8" ${kcL(4)}/><circle cx="${C.x}" cy="${C.y}" r="${C.r}" fill="#e3a24a" ${kcL(4)}/>`
+      +`<circle cx="${C.x}" cy="${C.y}" r="${C.r-16}" fill="#f2c06d"/>`)
       +PC_SPOTS.map((s,i)=>on.has(i)?`<g class="kc-tp" data-on="${i}" transform="translate(${s.x} ${s.y})"><circle r="34" fill="transparent"/>${kcTop(k,0,0,2.6)}</g>`
         :`<circle class="pc-spot" data-spot="${i}" cx="${s.x}" cy="${s.y}" r="20" fill="#ffffff26" stroke="#fff8" stroke-width="2" stroke-dasharray="5 5"/>`).join(''),[190,40,420,420]);
     kcPointer(svg,{down:(pt,e)=>{const g=e.target.closest&&e.target.closest('[data-on]');drag=g?{i:+g.dataset.on}:null;ctx.touch();},
@@ -393,11 +402,13 @@ KC_STATIONS.tops={start(ctx){
   }
   function finish(){
     fixed=true;
-    ctx.dish.c=[...on].map(i=>({k,x:+((PC_SPOTS[i].x-PC_TOP_C.x)/PC_TOP_C.r*56).toFixed(1),y:+((PC_SPOTS[i].y-PC_TOP_C.y)/PC_TOP_C.r*13).toFixed(1)}));
+    const sx=pizza?66:56, sy=pizza?26:13; // the dish's top: a pancake is 56 × 13 across, a pizza 66 × 26
+    ctx.dish.c=[...on].map(i=>({k,x:+((PC_SPOTS[i].x-PC_TOP_C.x)/PC_TOP_C.r*sx).toFixed(1),y:+((PC_SPOTS[i].y-PC_TOP_C.y)/PC_TOP_C.r*sy).toFixed(1)}));
     ctx.done();
   }
-  ctx.say(pz.shown,pz.say); draw();
-  return {pz:{n:pz.n,rows:pz.rows||0,cols:pz.cols||0,kind:pz.kind,k},on:()=>[...on],stop(){alive=false;},hint(){
+  ctx.say(pizza?pz.shown.replace('🫐','🍕'):pz.shown,pz.say); draw();
+  return {pz:{n:pz.n,rows:pz.rows||0,cols:pz.cols||0,kind:pz.kind,k},on:()=>[...on],stop(){alive=false;},
+    auto(){const c0=Math.floor((5-(pz.cols||5))/2);PC_SPOTS.forEach((s,i)=>{if(fixed||on.size>=pz.n)return;if(pz.kind==='n'||(s.rw<pz.rows&&s.c>=c0&&s.c<c0+pz.cols))put(i);});if(!fixed)check();},hint(){
     tell(pz.hint); kcPulse(ctx.stage.querySelector('.pc-spot'));}};
 }};
 

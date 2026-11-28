@@ -143,6 +143,25 @@ book and the first recipe. The other 7 recipes come in later updates.
   Hard in one recipe).
 - Save data: save version 39 (`room6` for the room, `kitchen` for stars, dishes and coins today). Every older backup still restores.
 
+## 🎂 Six new recipes (version 1.94)
+Every page of the Kitchen's recipe book can be cooked now. Each step is a little game that also works with simple taps, and every
+prompt is said out loud. 🐣 Easy has the fewest steps, 🧠 Hard the most.
+- 🥪 **Sandwich Shop:** spread the jam (rub, or tap), build the sandwich from the order ticket (pictures on 🐣, words on 🧠), then cut
+  it: in half, into 4 squares, or 4 triangles (🧠). 🌟/🧠 also put the steps of making a sandwich in order.
+- 🍕 **Pizza Party:** roll the dough, spread the sauce, count the toppings (🧠: mushrooms on half, olives on a quarter), set the
+  oven timer, then cut the pizza into equal slices. 🧠 ends with a sound-alike word (whole or hole?).
+- 🍲 **Garden Veggie Soup:** wash a carrot or potato, peel and chop a carrot (🌟/🧠), put in what the recipe card says (pictures on
+  🐣/🌟, words on 🧠, and fruit doesn't go in soup!), and stir. 🧠 also has thyme or time? and a clock: when is the soup done?
+- 🍪 **Cookie Bakery:** scoop the flour, roll the dough, cut cookies with star, heart, moon and circle cutters, put them on the tray
+  in equal rows (🌟/🧠), bake, and on 🧠 share them equally with friends.
+- 🍨 **Smoothie & Sundae Bar:** sort the food (by color, fruit or vegetable, or fridge/freezer/pantry), blend the smoothie (press
+  and hold), scoop the ice cream ("¼ mint, the rest vanilla" on 🧠) and decorate.
+- 🎂 **Birthday Cake:** measure, crack, bake, stack the layers biggest at the bottom, frost it, then put on the candles
+  (count, add on, or groups of) and tap the flames to blow them out.
+- The oven timer always talks about the recipe on screen (the soup simmers; cookies, pizza and cake bake).
+- Fixed: on 🐣 Easy the flour could ask for 5 cups when the bowl only took 4.
+- No save change.
+
 ## 🥞 Pancake Stack (version 1.93)
 The second page of the Kitchen's recipe book is open. Each step is a little game, and every one works with simple taps too.
 - 🥚 **Crack the eggs:** tap the egg twice, then pull it apart (or tap once more). On 🌟/🧠 bits of shell can fall in: tap them out.

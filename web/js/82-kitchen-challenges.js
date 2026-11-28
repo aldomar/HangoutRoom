@@ -5,14 +5,17 @@
      KC_MAKERS[id] = {name, lvls, make(r, lvl), ok(pz, lvl)}
    make() turns a seeded random function (brRand, section 29) into a puzzle; ok() checks it with the maker's own rules.
    kcMake(id, lvl, r, o) rolls until ok() holds, so a station never shows a broken puzzle. o (optional, v1.93) lets a recipe ask
-   for its own thing: scoop {ing}, scale {thing:[one, many], max} or {ing}, tops {rows:1} (🧠 Hard: N things in R equal rows).
+   for its own thing: scoop {ing}, scale {thing:[one, many], max} or {ing}, tops {rows:1} (🧠 Hard: N things in R equal rows),
+   and since v1.94 tops {things:[[one, many]…]}, parts {what} or {share:[one, many]}, words {w} (that sound-alike; {not: a regex} keeps the other 🧠 lines off other dishes), sequence {name}
+   (that KC_SEQ set), time {food:[name, verb]}.
    Every puzzle is plain data (no drawing, no functions), with at least:
      {k: maker id, lvl, shown: the line on screen (emoji are fine), say: the spoken line (30 words at most, no emoji),
       hint: a short spoken help line (20 words at most)}
    A puzzle with buttons to pick from has choices[] (strings) and answer (one of them); pics[] (emoji) go with choices
    when the choice is a picture. Fractions are counted in quarters (q: 1 = ¼ cup), so the math stays in whole numbers.
    Nothing here is saved: puzzles are made fresh each play. The smoke test runs every maker at every level over many seeds.
-   Used by the 🥗 Fruit Salad's 🥣 bowl (count) and ✨ plate (order, pattern), and since v1.93 the 🥞 Pancakes (scale, scoop, tops).
+   Used by the 🥗 Fruit Salad's 🥣 bowl (count) and ✨ plate (order, pattern), since v1.93 the 🥞 Pancakes (scale, scoop, tops),
+   and since v1.94 recipes 3-8, which add the makers pot, icecream and candles.
    ===================================================================== */
 const KC_MAKERS={};
 const kcCap=s=>s[0].toUpperCase()+s.slice(1);
@@ -124,7 +127,7 @@ KC_MAKERS.grow={name:'Growing patterns',lvls:['easy','medium','hard'],make(r,L){
 const KC_TOP_THINGS=[['blueberry','blueberries'],['strawberry','strawberries'],['chocolate chip','chocolate chips'],['banana slice','banana slices']];
 const KC_PIZZA_THINGS=[['mushrooms','🍄'],['olives','🫒'],['peppers','🫑'],['tomatoes','🍅'],['pineapple','🍍']];
 KC_MAKERS.tops={name:'Counting toppings',lvls:['easy','medium','hard'],make(r,L,o){
-  const T=kcPick(r,KC_TOP_THINGS);
+  const T=o&&o.things?kcPick(r,o.things):kcPick(r,KC_TOP_THINGS);
   if(L==='hard'&&o&&o.rows){const rows=kcInt(r,2,3), cols=kcInt(r,3,5), n=rows*cols; // 🥞 Pancakes: share them into equal rows
     return {k:'tops',lvl:L,kind:'rows',rows,cols,n,thing:T[0],shown:`🫐 Put ${n} ${T[1]} in ${rows} equal rows!`,
       say:`Put ${n} ${T[1]} in ${rows} rows, with the same number in every row.`,hint:`Share ${n} into ${rows} rows. How many go in each row?`};}
@@ -166,11 +169,11 @@ KC_MAKERS.scoop={name:'Scoop math',lvls:['easy','medium','hard'],make(r,L,o){
 const kcScoopOk=(pz,used)=>Object.entries(used).reduce((s,[k,n])=>s+(+k)*n,0)===pz.q&&Object.keys(used).every(k=>pz.scoops.includes(+k));
 
 /* ---------- 🍕 parts: equal parts and sharing ---------- */
-KC_MAKERS.parts={name:'Equal parts',lvls:['easy','medium','hard'],make(r,L){
-  if(L!=='hard'){const n=L==='easy'?2:kcPick(r,[3,4]), what=kcPick(r,L==='easy'?['sandwich','pancake','cookie']:['pizza','pie','cake']);
+KC_MAKERS.parts={name:'Equal parts',lvls:['easy','medium','hard'],make(r,L,o){
+  if(L!=='hard'){const n=L==='easy'?2:kcPick(r,[3,4]), what=o&&o.what||kcPick(r,L==='easy'?['sandwich','pancake','cookie']:['pizza','pie','cake']);
     return {k:'parts',lvl:L,kind:'cut',n,what,shown:`🔪 Cut the ${what} into ${n} equal parts!`,say:`Cut the ${what} into ${n} pieces that are all the same size.`,
       hint:n===2?'Cut it right down the middle.':`${n} pieces, all the same size.`};}
-  const k=kcInt(r,2,4), each=kcInt(r,2,5), N=k*each, what=kcPick(r,[['cookie','cookies'],['muffin','muffins'],['strawberry','strawberries']]);
+  const k=kcInt(r,2,4), each=kcInt(r,2,5), N=k*each, what=o&&o.share||kcPick(r,[['cookie','cookies'],['muffin','muffins'],['strawberry','strawberries']]);
   return {k:'parts',lvl:L,kind:'share',N,friends:k,each,what:what[1],answer:String(each),choices:kcChoices(r,each,[each+1,each-1,N-k,k],3),
     shown:`🍪 Share ${N} ${what[1]} with ${k} friends. How many each?`,say:`Share ${N} ${what[1]} with ${k} friends, the same for each. How many does each friend get?`,
     hint:`Give one to each friend, then go round again.`};
@@ -211,14 +214,15 @@ const KC_HOMO=[
   {w:'cereal',o:'serial',s:'Pour milk on the ___.'},
   {w:'eight',o:'ate',s:'Bake ___ cookies.'}
 ];
-KC_MAKERS.words={name:'Sound-alike words',lvls:['easy','medium','hard'],make(r,L){
-  if(L==='easy'){const h=kcPick(r,KC_HOMO.filter(h=>h.wp)), sw=r()<0.5, pics=sw?[h.op,h.wp]:[h.wp,h.op], ch=sw?[h.o,h.w]:[h.w,h.o];
+KC_MAKERS.words={name:'Sound-alike words',lvls:['easy','medium','hard'],make(r,L,o){
+  const want=o&&o.w?KC_HOMO.find(h=>h.w===o.w):null;
+  if(L==='easy'){const h=want&&want.wp?want:kcPick(r,KC_HOMO.filter(h=>h.wp)), sw=r()<0.5, pics=sw?[h.op,h.wp]:[h.wp,h.op], ch=sw?[h.o,h.w]:[h.w,h.o];
     return {k:'words',lvl:L,pair:h.w,choices:ch,pics,answer:h.w,shown:`👂 ${pics.join(' or ')}?`,say:`${h.q} Tap the picture.`,hint:'Think about which one goes in the kitchen.'};}
-  if(L==='medium'){const h=kcPick(r,KC_HOMO), ch=kcShuf(r,[h.w,h.o]);
+  if(L==='medium'){const h=want||kcPick(r,KC_HOMO), ch=kcShuf(r,[h.w,h.o]);
     return {k:'words',lvl:L,pair:h.w,choices:ch,answer:h.w,line:h.s,shown:`📝 ${h.s}`,say:`Which word goes in the recipe? Read it: ${h.s.replace('___','blank')}`,
       hint:'They sound the same. Which one is food?'};}
   // 🧠 a recipe card of 3 lines; one has the sound-alike instead of the kitchen word
-  const hs=kcShuf(r,KC_HOMO).slice(0,3), bad=kcInt(r,0,2), card=hs.map((h,i)=>h.s.replace('___',i===bad?h.o:h.w));
+  const hs=want?kcShuf(r,[want].concat(kcShuf(r,KC_HOMO.filter(h=>h!==want&&!(o.not&&o.not.test(h.s.replace('___',h.w+' '+h.o))))).slice(0,2))):kcShuf(r,KC_HOMO).slice(0,3), bad=want?hs.indexOf(want):kcInt(r,0,2), card=hs.map((h,i)=>h.s.replace('___',i===bad?h.o:h.w));
   return {k:'words',lvl:L,pair:hs[bad].w,fix:hs[bad].w,card,choices:card.slice(),answer:card[bad],shown:'🧾 One line on this card is silly! Tap it.',
     say:'One line on the recipe card has a silly word that sounds right but is spelled wrong. Find it!',hint:`Look for a word that isn't food.`};
 },ok(pz,L){
@@ -239,8 +243,8 @@ const KC_SEQ=[
   {name:'a smoothie',steps:[['🧺','Pick the fruit'],['🍓','Put it in the blender'],['🥛','Pour in the milk'],['🔒','Put the lid on'],['🌀','Blend it'],['🥤','Pour it in a cup']],silly:['🎩','Wear it as a hat']},
   {name:'cookies',steps:[['🥄','Scoop the flour'],['🥚','Crack an egg'],['🥣','Mix the dough'],['📏','Roll it flat'],['⭐','Cut out the shapes'],['🔥','Bake them with a grown-up']],silly:['🎈','Tie on a balloon']}
 ];
-KC_MAKERS.sequence={name:'Steps in order',lvls:['easy','medium','hard'],make(r,L){
-  const S=kcPick(r,KC_SEQ), n=L==='easy'?3:L==='medium'?kcInt(r,4,5):6, at=kcInt(r,0,6-n), steps=S.steps.slice(at,at+n);
+KC_MAKERS.sequence={name:'Steps in order',lvls:['easy','medium','hard'],make(r,L,o){
+  const S=o&&o.name&&KC_SEQ.find(q=>q.name===o.name)||kcPick(r,KC_SEQ), n=L==='easy'?3:L==='medium'?kcInt(r,4,5):6, at=kcInt(r,0,6-n), steps=S.steps.slice(at,at+n);
   let cards=steps.map(s=>s[1]); if(L==='hard') cards.push(S.silly[1]);
   let mixed=kcShuf(r,cards); if(mixed.join('|')===cards.join('|')) mixed=mixed.slice(1).concat(mixed[0]);
   const pic=t=>(S.steps.concat([S.silly]).find(s=>s[1]===t)||[''])[0];
@@ -259,8 +263,8 @@ KC_MAKERS.sequence={name:'Steps in order',lvls:['easy','medium','hard'],make(r,L
    🐣 turn the dial to a number; 🌟 set a digital timer; 🧠 "It's 3:45. Cookies take 20 minutes. When are they done?" */
 const kcClock=(h,m)=>`${h}:${String(m).padStart(2,'0')}`;
 function kcAddMin(h,m,d){let t=(h%12)*60+m+d;t=((t%720)+720)%720;const hh=Math.floor(t/60);return [hh===0?12:hh,t%60];}
-KC_MAKERS.time={name:'Timers and clocks',lvls:['easy','medium','hard'],make(r,L){
-  const food=kcPick(r,[['cookies','take'],['muffins','take'],['the pizza','takes'],['the soup','takes'],['the cake','takes']]);
+KC_MAKERS.time={name:'Timers and clocks',lvls:['easy','medium','hard'],make(r,L,o){ // o.food [name, verb]: the recipe's own food (v1.94)
+  const food=o&&o.food||kcPick(r,[['cookies','take'],['muffins','take'],['the pizza','takes'],['the soup','takes'],['the cake','takes']]);
   if(L==='easy'){const n=kcInt(r,1,10);
     return {k:'time',lvl:L,kind:'dial',minutes:n,answer:String(n),shown:`⏲️ Turn the timer to ${n}!`,say:`Turn the timer to number ${n}.`,hint:`Find the number ${n}.`};}
   if(L==='medium'){const n=kcPick(r,[5,10,15,20,25,30,12,8]);
@@ -269,7 +273,7 @@ KC_MAKERS.time={name:'Timers and clocks',lvls:['easy','medium','hard'],make(r,L)
   const h=kcInt(r,1,12), m=5*kcInt(r,0,11), d=kcPick(r,[10,15,20,25,30,40,45]), e=kcAddMin(h,m,d), ans=kcClock(e[0],e[1]);
   const wrong=[kcAddMin(h,m,d+5),kcAddMin(h,m,d-5),kcAddMin(h,m,d+60),kcAddMin(h,m,d+10)].map(x=>kcClock(x[0],x[1]));
   return {k:'time',lvl:L,kind:'clock',start:kcClock(h,m),minutes:d,answer:ans,choices:kcChoices(r,ans,wrong,3),
-    shown:`🕒 It's ${kcClock(h,m)}. ${kcCap(food[0])} ${food[1]} ${d} minutes. When ${food[0]==='cookies'||food[0]==='muffins'?'are they':'is it'} done?`,
+    shown:`🕒 It's ${kcClock(h,m)}. ${kcCap(food[0])} ${food[1]} ${d} minutes. When ${food[1]==='take'?'are they':'is it'} done?`,
     say:`It is ${kcClock(h,m)}. ${kcCap(food[0])} ${food[1]} ${d} minutes. What time will it be done?`,hint:`Count on ${d} minutes from ${kcClock(h,m)}.`};
 },ok(pz,L){
   if(!kcPzOk(pz)) return false;
@@ -349,3 +353,43 @@ KC_MAKERS.money={name:'Money',lvls:['easy','medium','hard'],make(r,L){
   return kcChoicesOk(pz)&&pz.choices.length===3&&parseInt(pz.answer)+pz.price===100;
 }};
 const kcMoneyOk=(pz,used)=>Object.entries(used).reduce((s,[k,n])=>s+(+k)*n,0)===pz.price&&Object.keys(used).every(k=>pz.coins.includes(+k));
+
+/* ---------- 🍲 pot: put in what the recipe card says (v1.94, the Veggie Soup) ----------
+   need: [{key, n}] (vegetables); tray: more than needed, + 2 fruits on 🧠 Hard (they don't go in soup). 🐣/🌟 the card has
+   pictures, 🧠 only words. */
+const KC_POT_VEG=['carrot','potato','broccoli','onion'];
+KC_MAKERS.pot={name:'Recipe card',lvls:['easy','medium','hard'],make(r,L){
+  const ks=kcShuf(r,KC_POT_VEG).slice(0,L==='easy'?1:L==='medium'?2:3), need=ks.map(k=>({key:k,n:kcInt(r,1,L==='hard'?4:3)}));
+  const fruit=L==='hard'?kcShuf(r,['apple','banana','strawberry','pear']).slice(0,2):[];
+  const tray=kcShuf(r,need.flatMap(nd=>Array(nd.n+kcInt(r,1,2)).fill(nd.key)).concat(fruit));
+  const words=kcAnd(need.map(nd=>`${nd.n} ${kcPlural(nd.n,KC_FOOD[nd.key])}`));
+  return {k:'pot',lvl:L,need,tray,words,pics:L!=='hard',shown:L==='hard'?`🍲 The card says: ${words}.`:'🍲 Put in what the recipe card shows!',
+    say:`Read the recipe card. Put ${words} in the pot.`,hint:L==='hard'?'Read each line, and count. Only vegetables!':`The card says ${words}.`};
+},ok(pz,L){return kcPzOk(pz)&&pz.need.length>=1&&pz.tray.length<=16&&pz.need.every(nd=>KC_FOOD[nd.key]&&KC_FOOD[nd.key].kind==='veg'&&nd.n>=1&&pz.tray.filter(x=>x===nd.key).length>nd.n)
+  &&new Set(pz.need.map(nd=>nd.key)).size===pz.need.length&&(L==='hard')===pz.tray.some(x=>KC_FOOD[x]&&KC_FOOD[x].kind==='fruit');}};
+
+/* ---------- 🍨 icecream: scoops for the sundae (v1.94) ----------
+   need: [{key, n}] (KC_FOOD ice cream ids). 🐣 N of one; 🌟 a and b of two; 🧠 a half or a quarter of T, the rest another. */
+const KC_ICE=['iceVanilla','iceChoc','iceBerry','iceMint'];
+KC_MAKERS.icecream={name:'Ice cream scoops',lvls:['easy','medium','hard'],make(r,L){
+  const ks=kcShuf(r,KC_ICE), F=k=>KC_FOOD[k], nm=(n,k)=>`${n} ${kcPlural(n,F(k))}`;
+  if(L==='easy'){const n=kcInt(r,2,4);
+    return {k:'icecream',lvl:L,need:[{key:ks[0],n}],shown:`🍨 Put ${nm(n,ks[0])} in the bowl!`,say:`Put ${nm(n,ks[0])} in the bowl.`,hint:`Count to ${n}.`};}
+  if(L==='medium'){const a=kcInt(r,1,3), b=kcInt(r,1,3);
+    return {k:'icecream',lvl:L,need:[{key:ks[0],n:a},{key:ks[1],n:b}],shown:`🍨 Put in ${nm(a,ks[0])} and ${nm(b,ks[1])}!`,
+      say:`Put in ${nm(a,ks[0])} and ${nm(b,ks[1])}.`,hint:`${a} and ${b} make ${a+b} scoops.`};}
+  const half=r()<0.5, T=half?kcPick(r,[4,6,8]):kcPick(r,[4,8]), a=half?T/2:T/4, w=half?'half':'a quarter';
+  const n0=F(ks[0]).flavor, n1=F(ks[1]).flavor;
+  return {k:'icecream',lvl:L,need:[{key:ks[0],n:a},{key:ks[1],n:T-a}],shown:`🍨 ${T} scoops: ${half?'½':'¼'} ${n0}, the rest ${n1}!`,
+    say:`Make ${T} scoops. ${kcCap(w)} of them are ${n0}, and the rest are ${n1}.`,hint:`${kcCap(w)} of ${T} is ${a}.`};
+},ok(pz){const t=pz.need.reduce((s,nd)=>s+nd.n,0);return kcPzOk(pz)&&t>=2&&t<=8&&pz.need.every(nd=>KC_FOOD[nd.key]&&nd.n>=1)&&new Set(pz.need.map(nd=>nd.key)).size===pz.need.length;}};
+
+/* ---------- 🕯️ candles: how many on the cake (v1.94) ----------
+   n (1-8). 🐣 count N; 🌟 a, then b more; 🧠 g groups of k. */
+KC_MAKERS.candles={name:'Candles',lvls:['easy','medium','hard'],make(r,L){
+  if(L==='easy'){const n=kcInt(r,1,6);return {k:'candles',lvl:L,n,shown:`🕯️ Put ${n} ${n===1?'candle':'candles'} on the cake!`,say:`Put ${n} ${n===1?'candle':'candles'} on the cake.`,hint:`Count to ${n}.`};}
+  if(L==='medium'){const a=kcInt(r,2,5), b=kcInt(r,1,3);
+    return {k:'candles',lvl:L,n:a+b,shown:`🕯️ Put on ${a} candles, then ${b} more!`,say:`Put on ${a} candles, and then ${b} more.`,hint:`${a} and ${b} more. Count on from ${a}.`};}
+  const g=kcInt(r,2,4), k=kcInt(r,2,Math.floor(8/g));
+  return {k:'candles',lvl:L,n:g*k,g,each:k,shown:`🕯️ Put on ${g} groups of ${k} candles!`,say:`Put on ${g} groups of ${k} candles. How many is that?`,hint:`${g} groups of ${k}. Count by ${k}s.`};
+},ok(pz){return kcPzOk(pz)&&pz.n>=1&&pz.n<=8;}};
