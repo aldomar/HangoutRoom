@@ -59,7 +59,9 @@ KC_STATIONS.stack={start(ctx){
   const r=ctx.rnd, L=ctx.lvl, cake=kcRid(ctx)==='cake';
   let order, opts, i=0, alive=true, fixed=false;
   if(cake){const ks=kcShuf(r,Object.keys(KC_CAKES)).slice(0,L==='hard'?4:3);order=ks.map((k,j)=>({k,w:200-j*34}));opts=kcShuf(r,order.map((o,j)=>j));}
-  else{const f=kcShuf(r,KC_FILLINGS).slice(0,L==='easy'?2:L==='medium'?3:4);order=['bread'].concat(f,['bread']).map(k=>({k}));
+  else{const W=kcWant(ctx), f=kcShuf(r,KC_FILLINGS).slice(0,L==='easy'?2:L==='medium'?3:4);
+    if(W.fill&&!f.includes(W.fill)) f[Math.floor(r()*f.length)]=W.fill; // 🛎️ an order's filling (section 87)
+   order=['bread'].concat(f,['bread']).map(k=>({k}));
     opts=kcShuf(r,[...new Set(['bread'].concat(f,kcShuf(r,KC_FILLINGS.filter(x=>!f.includes(x))).slice(0,2)))]);}
   const nameOf=o=>cake?KC_CAKES[o.k].name:KC_LAYERS[o.k].name;
   function stackG(){

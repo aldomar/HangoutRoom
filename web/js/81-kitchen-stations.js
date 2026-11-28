@@ -232,7 +232,7 @@ KC_STATIONS.bowl={start(ctx){
   const r=ctx.rnd, L=ctx.lvl, pre=ctx.dish.f.slice(), pileId='bowl:'+(ctx.run?ctx.run.seed:'x');
   let need=[], tray=[], inB=[], alive=true, drag=null, fixed=false, shown, spoken, showNeed=L!=='hard', hardWords='';
   // need: [{key, test(foodId), n, label, icon}] - what has to be in the bowl, from the 🥣 count maker (section 82)
-  const pz=kcMake('count',L,r);
+  const W=kcWant(ctx), pz=kcMake('count',L,r,W.fruit?{fruit:W.fruit}:undefined); // 🛎️ an order's fruit (section 87)
   need=pz.need.map(nd=>({key:nd.key,n:nd.n,col:nd.by==='col'?nd.key:'',label:nd.by==='col'?nd.label:'',
     test:nd.by==='col'?id=>KC_FOOD[id].col===nd.key:id=>id===nd.key,icon:nd.by==='id'?kcFood(nd.key,0,0,0.9):''}));
   tray=pz.tray.map((id,i)=>({id,i,out:false})); shown=pz.shown; spoken=pz.say; hardWords=L==='hard'?pz.hint:'';

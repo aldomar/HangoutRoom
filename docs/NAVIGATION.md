@@ -1,6 +1,6 @@
 # Navigation map and rules
 
-_Written 2026-11-27 (navigation review); updated for v1.85 (one end box, pet games back to the pet menu) v1.86 (every Back shows where it goes) and v1.87 (Back mid-round pauses and asks) and v1.91 (the 🍳 Kitchen, with the Backyard behind it). Keep it up to date when a screen, mode, game or way out is added._
+_Written 2026-11-27 (navigation review); updated for v1.85 (one end box, pet games back to the pet menu) v1.86 (every Back shows where it goes) and v1.87 (Back mid-round pauses and asks) and v1.91 (the 🍳 Kitchen, with the Backyard behind it) and v1.95 (the 🛎️ order window and the 📅 Daily Special). Keep it up to date when a screen, mode, game or way out is added._
 
 This page answers "how does a child get into each part of the app, and how do they get back out?". It comes from reading
 the code (`show()` in `web/js/09-screens.js`, every Back handler and every end-of-game box), not from the screens alone.
@@ -86,8 +86,11 @@ flowchart TD
   KITCHEN -- "recipe book" --> KBOOK[📖 Recipes: book → a recipe / 🍽️ My Dishes]
   KBOOK -- "a recipe: ⬅ 📖 Recipes (asks mid-recipe); end box ⬅ 📖 Recipes / 🍽️ Put it out / 🔁 Again" --> KBOOK
   KITCHEN -- sink --> KSINK[🫧 Sink: washing toy]
+  KITCHEN -- "order window" --> KORDER[🛎️ Orders: a customer → the recipe]
+  KORDER -- "Cook it: ⬅ 🛎️ Orders (asks mid-recipe); end box ⬅ 🍳 Kitchen / 🍽️ Put it out / 🛎️ Next order" --> KORDER
+  KBOOK -- "📅 Today's Special: ⬅ 📖 Recipes; end box ⬅ 📖 Recipes / 🔁 Again" --> KBOOK
 
-  SOC & BALL & STAGE & CODE & MUSIC & BRAIN & GARDEN & FID & CARDS & STK & LITTLE & ART & ABOUT & CLOSET & KBOOK & KSINK -- "⬅ (to the room it was opened from)" --> ROOMS((the room on screen))
+  SOC & BALL & STAGE & CODE & MUSIC & BRAIN & GARDEN & FID & CARDS & STK & LITTLE & ART & ABOUT & CLOSET & KBOOK & KSINK & KORDER -- "⬅ (to the room it was opened from)" --> ROOMS((the room on screen))
   SOC & BALL & BRAIN & STAGE -- "👯" --> TGP[Who is playing? box]
   TGP -- "a room or 👤 Guest" --> DUEL[the duel, on the same screen]
   DUEL -- "Just me / Play again" --> SOC & BALL & BRAIN & STAGE
@@ -125,7 +128,9 @@ is the only "go to my room" control.
 | Brain Games | Chalkboard | Puzzle → menu → room; end box: ⬅ 📚 Games / ▶ Next (🔁 Again on the last one); 👯: ⬅ 📚 Games / 🔁 Play again | ✔ | – | Back from a puzzle goes to the menu, not that game. 🔎 Word Search (v1.90) is one more game here, on the same puzzle screen |
 | Garden | Shed | ⬅ 🌳 Backyard | ✔ | – | |
 | 📖 Recipes (Kitchen) | The Kitchen's recipe book | ⬅ 🍳 Kitchen; a recipe → ⬅ 📖 Recipes; 🍽️ My Dishes → ⬅ 📖 Recipes | ✔ | – | v1.91. Back mid-recipe: ⏸️ ⬅ 📖 Recipes / ▶ Keep playing. End box: ⬅ 📖 Recipes / 🍽️ Put it out / 🔁 Again. The 🔜 pages only say "coming soon" |
-| 🫧 Sink (Kitchen) | The Kitchen's sink | ⬅ 🍳 Kitchen | ✔ | – | v1.91. A washing toy with no end and no coins. The 🧊 fridge and 🛎️ order window only say "coming in a future update" |
+| 🫧 Sink (Kitchen) | The Kitchen's sink | ⬅ 🍳 Kitchen | ✔ | – | v1.91. A washing toy with no end and no coins. The 🧊 fridge only says "coming in a future update" |
+| 🛎️ Orders (Kitchen) | The Kitchen's order window | ⬅ 🍳 Kitchen; ▶ Cook it → the recipe with ⬅ 🛎️ Orders | ✔ | – | v1.95. 🔄 Someone else, 🐣 🌟 🧠 tabs. Back mid-recipe: ⏸️ ⬅ 🛎️ Orders / ▶ Keep playing. End box: ⬅ 🍳 Kitchen / 🍽️ Put it out / 🛎️ Next order |
+| 📅 Today's Special (Kitchen) | The 📅 card at the top of 📖 Recipes | ⬅ 📖 Recipes; ▶ Cook it → the recipe with ⬅ 📖 Recipes | ✔ (on Easy) | – | v1.95. No tabs (the room's level). End box: ⬅ 📖 Recipes / 🍽️ Put it out / 🔁 Again |
 | 🧸 Play | 🧸 button; the desk in Little mode | Toy → ⬅ 🖍️ Pictures / ⬅ 🧸 Play → ⬅ + room | ✔ | – | No end (by design) |
 | I Spy (mode) | 🔍 | ✖; end box: ⬅ + this room (stays here) / 🔁 Again | ✖ | – | Top bar and arrows hidden |
 | Pet menu (box) | The pet | ✖ Close, 🙈, 🎾, 🦮, 🛖 Home | ✖ Close | – | |

@@ -31,7 +31,7 @@ function newProfile(name,fur,color,badge,look){
 function normalize(p){
   if(!p.id) p.id=uid();
   if(!p.name) p.name='Room';
-  p.stats=Object.assign({pops:0,flips:0,squish:0,spins:0,bestRpm:0,drawings:0,cards:0,goals:0,kicks:0,matches:0,perfects:0,saves:0,shows:0,fullCombos:0,stretches:0,clicks:0,mazes:0,dailies:0,nights:0,gifts:0,snaps:0,wishes:0,free:0,potd:0,colored:0,peeks:0,pads:0,planted:0,harvests:0,spied:0,spyRounds:0,walks:0,wows:0,jams:0,jamOwn:0,tricks:0,seeks:0,fetches:0,petWalks:0,finds:0,hits:0,homers:0,catches:0,derbies:0,made:0,searched:0,cooked:0},p.stats||{}); // dailies (v1.18) = daily gifts opened, a plain count (not a streak)
+  p.stats=Object.assign({pops:0,flips:0,squish:0,spins:0,bestRpm:0,drawings:0,cards:0,goals:0,kicks:0,matches:0,perfects:0,saves:0,shows:0,fullCombos:0,stretches:0,clicks:0,mazes:0,dailies:0,nights:0,gifts:0,snaps:0,wishes:0,free:0,potd:0,colored:0,peeks:0,pads:0,planted:0,harvests:0,spied:0,spyRounds:0,walks:0,wows:0,jams:0,jamOwn:0,tricks:0,seeks:0,fetches:0,petWalks:0,finds:0,hits:0,homers:0,catches:0,derbies:0,made:0,searched:0,cooked:0,orders:0,specials:0},p.stats||{}); // dailies (v1.18) = daily gifts opened, a plain count (not a streak)
   p.artPay=Object.assign({day:'',n:0},p.artPay||{}); // art coins paid today (see ART_DAILY)
   p.fidPay=Object.assign({day:'',n:0},p.fidPay&&typeof p.fidPay==='object'?p.fidPay:{}); if(typeof p.fidPay.n!=='number'||!(p.fidPay.n>=0)) p.fidPay.n=0; // v1.36: fidget coins paid today (see FID_DAILY)
   // Music Maker (v1.38, section 40): sound kit, speed (0-2), the loop on the grid now, 3 saved loops, music coins paid today.
@@ -228,6 +228,8 @@ function normalize(p){
    const stars={}; Object.keys(sr).forEach(r=>{const x=o(sr[r]);stars[r]={};L.forEach(l=>{stars[r][l]=Math.max(0,Math.min(3,Math.floor(Number(x[l])||0)));});});
    const dish=d=>d&&typeof d==='object'&&typeof d.id==='string'&&typeof d.r==='string'&&Array.isArray(d.f)&&Array.isArray(d.c);
    p.kitchen={level:L.includes(k.level)?k.level:'easy',stars,dishes:(Array.isArray(k.dishes)?k.dishes.filter(dish):[]).slice(-24),
-     pay:{day:typeof py.day==='string'?py.day:'',n:Math.max(0,Math.floor(Number(py.n)||0))}};}
+     pay:{day:typeof py.day==='string'?py.day:'',n:Math.max(0,Math.floor(Number(py.n)||0))},
+     // v1.95 (section 87): 🛎️ order coins paid today, and the day the 📅 Daily Special last paid ('' = never)
+     orders:{day:typeof o(k.orders).day==='string'?o(k.orders).day:'',n:Math.max(0,Math.floor(Number(o(k.orders).n)||0))},special:typeof k.special==='string'?k.special:''};}
 }
 DB.profiles.forEach(normalize);

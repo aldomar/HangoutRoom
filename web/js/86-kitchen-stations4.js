@@ -16,7 +16,7 @@ const KC_COOKIE_THING=[['cookie','cookies']];
 
 /* ---------- 🍲 Into the pot ---------- */
 KC_STATIONS.pot={start(ctx){
-  const r=ctx.rnd, L=ctx.lvl, pz=kcMake('pot',L,r), tray=pz.tray.map((id,i)=>({id,i,out:false})), inP=[];
+  const r=ctx.rnd, L=ctx.lvl, W=kcWant(ctx), pz=kcMake('pot',L,r,W.veg?{veg:W.veg}:undefined), tray=pz.tray.map((id,i)=>({id,i,out:false})), inP=[];
   let alive=true, fixed=false;
   const have=k=>inP.filter(x=>x===k).length;
   const pos=i=>{const per=Math.ceil(tray.length/2), row=i<per?0:1, k=row?i-per:i, n=row?tray.length-per:per;return {x:400+(k-(n-1)/2)*Math.min(84,700/n),y:row?172:76};};
@@ -102,7 +102,7 @@ KC_STATIONS.blend={start(ctx){
 
 /* ---------- 🍨 Ice cream ---------- */
 KC_STATIONS.icecream={start(ctx){
-  const r=ctx.rnd, L=ctx.lvl, pz=kcMake('icecream',L,r), inB=[], pre=ctx.dish.f.slice();
+  const r=ctx.rnd, L=ctx.lvl, W=kcWant(ctx), pz=kcMake('icecream',L,r,W.ice?{ice:W.ice}:undefined), inB=[], pre=ctx.dish.f.slice();
   let alive=true, fixed=false;
   const have=k=>inB.filter(x=>x===k).length, total=()=>inB.length, cap=pz.need.reduce((s,n)=>s+n.n,0);
   function draw(){
@@ -146,7 +146,7 @@ const KC_CUT_CELLS=[];for(let rw=0;rw<3;rw++)for(let c=0;c<7;c++)KC_CUT_CELLS.pu
 KC_STATIONS.cutters={start(ctx){
   const r=ctx.rnd, L=ctx.lvl, R=ctx.run||{};
   const pz=R.cookiePz||(R.cookiePz=kcMake('tops',L,r,L==='hard'?{things:KC_COOKIE_THING,rows:1}:{things:KC_COOKIE_THING}));
-  const N=pz.n, cut=[]; let shape='star', alive=true, fixed=false;
+  const W=kcWant(ctx), N=pz.n, cut=[]; let shape=W.shape||'star', alive=true, fixed=false; // 🛎️ an order's shape (section 87)
   function draw(){
     const svg=kcSvgIn(ctx,`<rect x="100" y="90" width="600" height="320" rx="30" fill="#e8b26a" ${kcL(5)}/>`
       +KC_CUT_CELLS.map((c,i)=>{const k=cut.find(x=>x.i===i);return k?`<g opacity=".95">${kcCookie(k.s,c.x,c.y,1.05)}</g>`:'';}).join(''),[90,80,620,340]);
@@ -158,14 +158,16 @@ KC_STATIONS.cutters={start(ctx){
   function stamp(pt){
     if(fixed) return;
     if(pt.x<100||pt.x>700||pt.y<90||pt.y>410) return;
+    if(W.shape&&shape!==W.shape){if(!ctx.help()){ctx.miss(`The order says ${KC_COOKIES[W.shape].name} cookies!`);kcPulse(ctx.tools.querySelector(`[data-cut="${W.shape}"]`));return;}shape=W.shape;}
     const free=KC_CUT_CELLS.map((c,i)=>({c,i})).filter(o=>!cut.some(x=>x.i===o.i)); if(!free.length) return;
     const best=free.reduce((a,b)=>Math.hypot(b.c.x-pt.x,b.c.y-pt.y)<Math.hypot(a.c.x-pt.x,a.c.y-pt.y)?b:a);
     cut.push({i:best.i,s:shape}); noise(0.08,0.08,700,300); tone(300,0.06,'triangle',0.08,200); vibrate(10); draw();
     if(cut.length>=N){fixed=true;const sh=cut.map(x=>x.s);R.cookies=sh;ctx.dish.f.push(...sh.slice(0,7));ctx.done();}
   }
-  ctx.say(`⭐ Cut out ${N} cookies! Pick a shape, then tap the dough.`,`Cut out ${N} cookies. Pick a cutter shape, then tap the dough.`);
+  if(W.shape) ctx.say(`${KC_COOKIES[W.shape].icon} Cut out ${N} ${KC_COOKIES[W.shape].name} cookies!`,`Cut out ${N} ${KC_COOKIES[W.shape].name} cookies. Tap the dough.`);
+  else ctx.say(`⭐ Cut out ${N} cookies! Pick a shape, then tap the dough.`,`Cut out ${N} cookies. Pick a cutter shape, then tap the dough.`);
   draw();
-  return {n:N,stop(){alive=false;},auto(){while(!fixed){const c=KC_CUT_CELLS.find((x,i)=>!cut.some(k=>k.i===i));stamp(c);}},hint(){kcPulse(ctx.stage.querySelector('svg'));tell(`Tap the dough ${N-cut.length} more times.`);}};
+  return {n:N,stop(){alive=false;},auto(){if(W.shape)shape=W.shape;while(!fixed){const c=KC_CUT_CELLS.find((x,i)=>!cut.some(k=>k.i===i));stamp(c);}},hint(){kcPulse(ctx.stage.querySelector('svg'));tell(`Tap the dough ${N-cut.length} more times.`);}};
 }};
 
 /* ---------- 🍪 The baking tray (rows, like the 🥞 toppings) ---------- */
@@ -202,7 +204,7 @@ KC_STATIONS.tray={start(ctx){
 /* ---------- 🕯️ Candles ---------- */
 const KC_CANDLE_X=Array.from({length:8},(_,i)=>240+i*46);
 KC_STATIONS.candles={start(ctx){
-  const r=ctx.rnd, L=ctx.lvl, pz=kcMake('candles',L,r), lay=ctx.dish.f.filter(k=>KC_CAKES[k]);
+  const r=ctx.rnd, L=ctx.lvl, W=kcWant(ctx), pz=kcMake('candles',L,r,W.candles?{n:W.candles}:undefined), lay=ctx.dish.f.filter(k=>KC_CAKES[k]);
   let on=[], lit=null, alive=true, fixed=false;
   const layers=lay.length?lay:['vanilla','berry'];
   function cakeG(){let y=460,s='';const H=Math.min(90,220/layers.length);layers.forEach((k,i)=>{const w=230-i*14;s+=`<rect x="${400-w}" y="${(y-H).toFixed(0)}" width="${2*w}" height="${H.toFixed(0)}" rx="14" fill="${KC_CAKES[k].c}" ${kcL(4)}/>`;y-=H;});

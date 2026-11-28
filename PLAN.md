@@ -1613,6 +1613,15 @@ Sections (one PR each unless noted):
 5. **Replay layer:** customers at the 🛎️ order window (the friends from the games: Mochi, Boo, Bolt, Zip…), 🧊 Chef's Choice at the
    fridge (Free Play with a twist), variants, Messy Kitchen sandbox, a Daily Special (+5 once a day, no streak), 👯 co-op and
    cook-off (`tgPick`, `tgPay`), star prizes (`award:1`), giving a dish as a gift (on one iPad; gift codes can't carry a dish).
+   Owner's answers (2026-11-28): **3 PRs** (v1.95 🛎️ customers + 📅 Daily Special; v1.96 🧊 Chef's Choice + 🎨 Messy Kitchen;
+   v1.97 👯 co-op/cook-off + 🏆 prizes, variants, stamps and dish gifts). Customers are the 6 Visitors friends + a new hungry bear +
+   a dragon who likes extra crispy. Coins: +3 per order, 15 a day; the Daily Special +5 once a day, no streak. Variants unlock with stars.
+   Chef's Choice twists (Mystery Ingredient, Silly Mode, Speed Round) are just for fun: no effect on stars or coins.
+   - ✅ **v1.95 🛎️ Customers + 📅 Daily Special** (branch `feature/kitchen-orders`, stacked on `feature/kitchen-recipes`): new file
+     `87-kitchen-orders.js`; the order window opens a customer's order (`KC_WANT`: one thing per recipe, made real by the stations
+     through `kcWant`), 🔄 someone else, the 📅 card at the top of the book. Save: `kitchen.orders{day,n}`, `kitchen.special`, a dish's `who`.
+   - ⬜ v1.96 🧊 Chef's Choice + 🎨 Messy Kitchen.
+   - ⬜ v1.97 👯 Together + 🏆 prizes, variants, stamps, dish gifts.
 6. **Polish:** narration pass, sounds, Reduce Motion, an accessibility check of every station, playtest notes turned into fixes.
 
 ## Ideas backlog (not scheduled)

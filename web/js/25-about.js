@@ -244,7 +244,9 @@ const GIFT_TIMELINE=[
   {v:'1.93',d:'2026-12-13',i:'🥞',n:'Pancake Stack',why:'The second recipe in the Kitchen: crack, scoop, stir and flip!',
     news:['🥞 New recipe: Pancake Stack! Crack eggs, scoop flour, stir and flip','🍳 Flip each pancake when the smiley is on the star','🫐 Count the toppings, then put your stack in your room']},
   {v:'1.94',d:'2026-12-14',i:'🎂',n:'Six New Recipes',why:'Every page of the recipe book can be cooked now!',
-    news:['🥪 Sandwich, 🍕 Pizza and 🍲 Veggie Soup','🍪 Cookies, 🍨 Smoothie & Sundae and 🎂 Birthday Cake','🧠 Count, share, read the clock and more while you cook']}
+    news:['🥪 Sandwich, 🍕 Pizza and 🍲 Veggie Soup','🍪 Cookies, 🍨 Smoothie & Sundae and 🎂 Birthday Cake','🧠 Count, share, read the clock and more while you cook']},
+  {v:'1.95',d:'2026-12-15',i:'🛎️',n:'Kitchen Customers',why:'Hungry friends come to the Kitchen window to order food!',
+    news:['🛎️ Tap the order window: friends ask for their favorite food','🐻 A hungry bear and 🐉 a dragon who loves extra crispy','📅 A new Daily Special every day in the recipe book']}
 ];
 
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
