@@ -39,7 +39,7 @@ _Last updated: 2026-11-28_
     The stove is a new hotspot (`messy`). Save: `kitchen.fast` (defaults in `normalize()`, no new save version). Next: v1.97 👯 Together + 🏆.
   - The owner tested v1.96 ("that worked"; the sorting counter showing "7 / 6" was fixed on #101) and agreed the rest (answers in `PLAN.md`):
     v1.97 👯 + 🏆 + 🎁 first, then v1.98 the 24 recipe variants, then v1.99 section 6 polish with the 🧤 Oven Mitts.
-  - ✅ v1.97 👯 Cooking together + 🏆 prizes + 🎁 dish gifts: branch `feature/kitchen-together`, stacked on `feature/kitchen-fridge`. New files
+  - ✅ v1.97 👯 Cooking together + 🏆 prizes + 🎁 dish gifts: PR #102 on branch `feature/kitchen-together`, stacked on `feature/kitchen-fridge`. New files
     `90-kitchen-together.js` (`KC.duo` while the book is open; `KC.run.duo` per recipe; `kcDuoFinish` pays through `tgPay` only) and
     `91-kitchen-prizes.js` (`KC_PRIZES`, `kcPrizeCheck` called by `kcBook` and `kcFinish`). Save: `kitchen.prizes`, `duo.kitchen`,
     `stats.dishGifts` (defaults in `normalize()`, no new save version). Next: v1.98 recipe variants.
