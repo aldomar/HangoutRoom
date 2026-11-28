@@ -1109,7 +1109,7 @@ let ok=0,bad=0; function check(name,cond,extra){if(cond){ok++;console.log('  ok 
 
   console.log('Sticker Book (v1.18)');
   await ev(`closeModal();P().easy=false;show('room');goRoom(1);applyEasy()`); await sleep(500);
-  check('156 stickers on 8 pages (2 for 🛎️ orders since v1.95, 2 for the Kitchen since v1.91, 2 for Word Search since v1.90, 3 for Pack 6 since v1.82, 1 for 🪜 the Basement since v1.79, 2 for 🛠️ the level maker since v1.78, 1 for 🎯 the Derby since v1.62, 1 for 🧤 Catch since v1.61, 3 for the Ball Field since v1.60, 3 for Pack 5 since v1.58, 4 for the pet since v1.19, 4 for Pack 2 since v1.21, 2 for the Backyard since v1.23, 3 for the keeper since v1.24, 4 for Brain Games since v1.25, 4 for songs since v1.26, 2 for looks since v1.27, 2 for gifts and layouts since v1.28, 1 for big dreams since v1.29, 1 for snapshots since v1.30, 2 for Brain Games 3 since v1.33, 2 for Brain Games 4 since v1.34, 4 for Pack 3 since v1.35, 4 for Pack 4 since v1.36, 3 for Extras since v1.37, 1 for the Music Maker since v1.38, 1 for the Studio since v1.40, 6 on the Friends page since v1.41, 3 more for playing together since v1.42, 3 for Free Play since v1.43, 6 on the 🧸 Play page since v1.46, 3 for the Dance Maker since v1.47, 4 for the Garden since v1.48, 3 for I Spy since v1.49, 3 for new things to buy since v1.50, 3 for the Runway since v1.51, 3 for the Stage Jam since v1.52, 3 for Trick Shots since v1.53, 4 for pet play since v1.54, 3 for pet walks since v1.55), ids all different, 6 or more per page', await ev(`STICKERS.length===156&&new Set(STICKERS.map(s=>s.id)).size===156&&Object.keys(STK_PAGES).length===8&&Object.keys(STK_PAGES).every(k=>STICKERS.filter(s=>s.page===k).length>=6)`));
+  check('158 stickers on 8 pages (2 for 🧊 Chef\'s Choice and 🎨 Messy Kitchen since v1.96, 2 for 🛎️ orders since v1.95, 2 for the Kitchen since v1.91, 2 for Word Search since v1.90, 3 for Pack 6 since v1.82, 1 for 🪜 the Basement since v1.79, 2 for 🛠️ the level maker since v1.78, 1 for 🎯 the Derby since v1.62, 1 for 🧤 Catch since v1.61, 3 for the Ball Field since v1.60, 3 for Pack 5 since v1.58, 4 for the pet since v1.19, 4 for Pack 2 since v1.21, 2 for the Backyard since v1.23, 3 for the keeper since v1.24, 4 for Brain Games since v1.25, 4 for songs since v1.26, 2 for looks since v1.27, 2 for gifts and layouts since v1.28, 1 for big dreams since v1.29, 1 for snapshots since v1.30, 2 for Brain Games 3 since v1.33, 2 for Brain Games 4 since v1.34, 4 for Pack 3 since v1.35, 4 for Pack 4 since v1.36, 3 for Extras since v1.37, 1 for the Music Maker since v1.38, 1 for the Studio since v1.40, 6 on the Friends page since v1.41, 3 more for playing together since v1.42, 3 for Free Play since v1.43, 6 on the 🧸 Play page since v1.46, 3 for the Dance Maker since v1.47, 4 for the Garden since v1.48, 3 for I Spy since v1.49, 3 for new things to buy since v1.50, 3 for the Runway since v1.51, 3 for the Stage Jam since v1.52, 3 for Trick Shots since v1.53, 4 for pet play since v1.54, 3 for pet walks since v1.55), ids all different, 6 or more per page', await ev(`STICKERS.length===158&&new Set(STICKERS.map(s=>s.id)).size===158&&Object.keys(STK_PAGES).length===8&&Object.keys(STK_PAGES).every(k=>STICKERS.filter(s=>s.page===k).length>=6)`));
   check('every sticker draws and can measure progress', await ev(`STICKERS.every(s=>STK_SHAPES[s.shape]&&/<svg[^>]*>.*<path/.test(stickerSVG(s))&&Number.isFinite(stkHave(P(),s))&&stkNeed(s)>0)`));
   check('stickers are given only through the book code (none yet while paused)', await ev(`P().stickers.length===0`));
   const sk0=await ev('P().coins'), skWant=await ev(`STICKERS.filter(s=>stkDone(P(),s)).length`);
@@ -6543,10 +6543,11 @@ let ok=0,bad=0; function check(name,cond,extra){if(cond){ok++;console.log('  ok 
     await ev(`document.querySelector('#roomTabs [data-go="6"]').click()`); await sleep(150);
     check('the Kitchen: free tile wall + checks floor, tabs ⬅️ Backyard and ➡️ My Room', await ev(`roomNo===6&&P().room6.wall==='kitchenTile'&&P().room6.floor==='kitchenCheck'&&!!document.querySelector('#roomTabs .rt-left[data-go="3"]')&&!!document.querySelector('#roomTabs .rt-right[data-go="1"]')&&document.querySelector('#roomTitle').textContent.includes('Kitchen')`));
     await shot('KC0-room');
-    check('…its recipe book, sink, fridge and order window are hotspots (named for Read to me and I Spy)', await ev(`['recipes','sink','fridge','order'].every(h=>!!document.querySelector('#roomSvg [data-hot='+h+']')&&HOT_WORDS[h]&&SPY_FURN[h])`));
+    check('…its recipe book, sink, fridge, order window and stove are hotspots (named for Read to me and I Spy)', await ev(`['recipes','sink','fridge','order','messy'].every(h=>!!document.querySelector('#roomSvg [data-hot='+h+']')&&HOT_WORDS[h]&&SPY_FURN[h])`));
     check('…the fridge, counter and cabinets can be recolored', await ev(`['fridge','counter','cabinets'].every(k=>FURN_PIECES[k]&&FURN_PIECES[k].room===6)`));
-    await ev(`handleHot('fridge')`); await sleep(100);
-    check('the fridge (Chef\'s Choice) says it is coming in a future update', await ev(`cur==='room'&&document.querySelector('#toast').textContent.includes('future update')`));
+    await ev(`handleHot('fridge')`); await sleep(150);
+    check('the fridge opens 🧊 Chef\'s Choice (since v1.96; it said "coming in a future update" before)', await ev(`cur==='kitchen'&&KC.view==='choice'`));
+    await ev(`kcStop();show('room')`); await sleep(100);
     check('4 kitchen things in the Shop with the 🧁 Cafe chip; a dish is never in the Shop', await ev(`['hangingPots','fruitMagnets','herbPots','cupcakeRug'].every(k=>DECOR[k]&&DECOR[k].price>0&&themesOf('decor:'+k,DECOR[k]).includes('cafe'))&&DECOR.dish.dish===1`));
     check('Android Back in the Kitchen goes to her room', await ev(`androidBack()&&roomNo===1`));
     await ev(`goRoom(6)`); await sleep(100);
@@ -6632,7 +6633,7 @@ let ok=0,bad=0; function check(name,cond,extra){if(cond){ok++;console.log('  ok 
 
     // 🧸 Little mode + Easy mode
     await ev(`setBand(P(),'little');P().little.lock=true;LOCK.open='';save();applyEasy();goRoom(6);show('room')`); await sleep(150);
-    check('🧸 Little mode lets the Kitchen in: recipe book + sink, never the locked fridge', await ev(`roomNo===6&&LOCK_ROOMS.includes(6)&&LOCK_SCREENS.includes('kitchen')&&LOCK_HOTS.includes('recipes')&&LOCK_HOTS.includes('sink')&&!LOCK_HOTS.includes('fridge')`));
+    check('🧸 Little mode lets the Kitchen in: recipe book, sink, 🛎️ orders (v1.95), 🧊 fridge and 🎨 stove (v1.96)', await ev(`roomNo===6&&LOCK_ROOMS.includes(6)&&LOCK_SCREENS.includes('kitchen')&&['recipes','sink','order','fridge','messy'].every(h=>LOCK_HOTS.includes(h))`));
     await ev(`P().kitchen.level='hard';handleHot('recipes')`); await sleep(200);
     check('…the book opens on Easy and shows only the 🐣 tab', await ev(`cur==='kitchen'&&P().kitchen.level==='easy'&&[...document.querySelectorAll('#kcTabs [data-lvl]')].filter(b=>getComputedStyle(b).display!=='none').length===1`));
     await shot('KC1-book-little');
@@ -7183,6 +7184,173 @@ let ok=0,bad=0; function check(name,cond,extra){if(cond){ok++;console.log('  ok 
       check('📱 …and on a phone the 🧠 answer buttons show their whole line', cut.length===0, cut); }
     await send('Emulation.setDeviceMetricsOverride',{width:1180,height:820,deviceScaleFactor:1,mobile:false}); await sleep(200);
     check('Gift Story: v1.95 kitchen customers', await ev(`(g=>!!g&&g.news.length>=2)(GIFT_TIMELINE.find(g=>g.v==='1.95'))`));
+    await ev(`closeModal();{const o=JSON.parse(window._kcSaved),p=P();setBand(p,o.band);p.coins=o.coins;p.little.lock=o.lock;}LOCK.open='';save();applyEasy();roomNo=1;show('room')`);
+  }
+  console.log('Kitchen: 🧊 Chef\'s Choice + 🎨 Messy Kitchen (v1.96)');
+  {
+    await ev(`closeModal();stkPaused=true;window._kcSaved=JSON.stringify({band:P().band,coins:P().coins,lock:P().little.lock});setBand(P(),'normal');P().little.lock=false;LOCK.open='';P().kitchen.level='easy';save();applyEasy();goRoom(6);show('room')`); await sleep(150);
+    const at=async sel=>ev(`(e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};})(document.querySelector(${JSON.stringify(sel)}))`);
+    const tap=async(x,y)=>{await mouse('mousePressed',x,y);await mouse('mouseReleased',x,y);};
+    const tapSel=async sel=>{const c=await at(sel);if(c)await tap(c.x,c.y);return c;};
+    const svgAt=async(x,y)=>ev(`(()=>{const s=document.querySelector('#kcStage svg'),p=new DOMPoint(${x},${y}).matrixTransform(s.getScreenCTM());return {x:p.x,y:p.y};})()`);
+    const tapSvg=async(x,y)=>{const p=await svgAt(x,y);await tap(p.x,p.y);};
+    const step=()=>ev(`KC.run&&!KC.run.done?KC.run.steps[KC.run.i]:''`);
+    const lineOk=t=>!!t&&t.split(/\s+/).length<=20&&!/\p{Extended_Pictographic}/u.test(t);
+    const xmlOk=x=>`new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">'+(${x})+'</svg>','image/svg+xml').getElementsByTagName('parsererror').length===0`;
+    const playAll=async o=>{
+      for(let n=0;n<14;n++){
+        const s=await step(); if(!s) break; o.seen.push(s);
+        if(s==='flip'){
+          for(let k=0;k<600&&await step()==='flip';k++){
+            const c=await ev(`(()=>{if(!KC.run||!KC.run.st||!KC.run.st.zone)return null;const z=KC.run.st.zone;return ((KC.run&&KC.run.st&&KC.run.st.cakes)?KC.run.st.cakes():[]).find(c=>c.on&&c.v>=z[0]+0.03&&c.v<=Math.min(z[1],1.1)-0.03)||null;})()`);
+            if(c){await tapSvg(c.x,c.y-4);await sleep(120);} else await sleep(50);
+          }
+          continue;
+        }
+        const i0=await ev('KC.run.i');
+        await ev(`KC.run.st.auto()`);
+        let k=0; while(k++<90&&await ev(`!!KC.run&&!KC.run.done&&KC.run.i===${i0}`)) await sleep(100);
+        if(await ev(`!!KC.run&&!KC.run.done&&KC.run.i===${i0}`)){o.stuck=s;break;}
+      }
+      await sleep(300);
+    };
+
+    // 🧊 the fridge
+    check('🧊 the fridge is open now (not locked), with 3 twists and 8 silly foods that draw as valid XML', await ev(`!LOCKED.fridge&&KC_TWIST_IDS.join()==='silly,speed,mystery'&&KC_SILLY_IDS.length===8&&KC_SILLY_IDS.every(k=>${xmlOk('kcSilly(k,0,0,1)')}&&KC_SILLY[k].name&&KC_SILLY[k].icon)`));
+    await ev(`handleHot('fridge')`); await sleep(250);
+    check('tapping the fridge opens Chef\'s Choice: a recipe, its level, a twist, ▶ Cook it and 🎲 Roll again', await ev(`cur==='kitchen'&&KC.view==='choice'&&!!KC.choice&&!!document.querySelector('#kcBook .kc-ccard svg')&&!!document.querySelector('#kcBook .kc-twist')&&!!document.querySelector('#kcChCook')&&!!document.querySelector('#kcChRoll')`));
+    { const t=await ev('speakLine()&&speakLine().t');
+      check('…its title says Chef\'s Choice, Back goes to the room, and it reads the choice aloud', await ev(`/Chef/.test(document.querySelector('#kcTitle').textContent)&&document.querySelector('#kcBack').dataset.place==='room'`)&&lineOk(t), t); }
+    await shot('KC8-choice');
+    const c1=await ev('KC.choice'); await tapSel('#kcChRoll'); await sleep(150);
+    check('🎲 Roll again picks another recipe', await ev('KC.choice.rid')!==c1.rid);
+    { const r=await ev(`(()=>{const p=P(),tw=new Set(),lv={},out=[];let last='';KC.choice=null;for(let i=0;i<80;i++){const c=kcChoiceMake(p);if(c.rid===last)out.push('same');last=c.rid;KC.choice=c;tw.add(c.twist);lv[c.lvl]=(lv[c.lvl]||0)+1;
+        const t=kcChoiceLine(c);if(t.split(/\\s+/).length>20||/\\p{Extended_Pictographic}/u.test(t))out.push(t);}
+        setBand(p,'challenge');const hard=[...Array(40)].map(()=>kcChoiceMake(p).lvl);setBand(p,'normal');
+        return {tw:[...tw].sort().join(),lv,out,hard:hard.includes('easy')};})()`);
+      check('…80 rolls: all 3 twists, never the same recipe twice in a row, mostly the band level (⭐ = Medium) with Easy and Hard sometimes, lines clean', r.tw==='mystery,silly,speed'&&r.out.length===0&&r.lv.medium>r.lv.easy&&r.lv.medium>r.lv.hard&&r.lv.easy>0&&r.lv.hard>0&&!r.hard, r); }
+    check('…every recipe line for the choice is spoken cleanly', await ev(`KC_RECIPES.every(r=>KC_LVLS.every(l=>KC_TWIST_IDS.every(t=>(x=>x.split(/\\s+/).length<=20&&!/\\p{Extended_Pictographic}/u.test(x))(kcChoiceLine({rid:r.id,lvl:l,twist:t})))))`));
+
+    // 🌈 silly
+    const ch0=await ev('P().stats.choice||0');
+    await ev(`closeModal();KC_TEST_SEED='v196-silly';KC.choice={rid:'fruit',lvl:'medium',twist:'silly'};kcChoiceView(false)`); await sleep(100);
+    await tapSel('#kcChCook'); await sleep(250);
+    check('🌈 Silly Colors: the recipe plays with the food in funny colors, Back shows the fridge', await ev(`KC.view==='play'&&KC.run.twist==='silly'&&document.querySelector('#kcPlay').classList.contains('silly')&&/hue-rotate/.test(getComputedStyle(document.querySelector('#kcStage svg')).filter)&&document.querySelector('#kcBack').dataset.place==='fridge'`));
+    await shot('KC8-silly');
+    { const o={seen:[]}; await playAll(o);
+      check('…it plays right through, ⭐⭐⭐ with no misses, the end box says 🌈 and offers 🎲 Another', !o.stuck&&await ev(`KC.run.miss===0&&(P().kitchen.stars.fruit||{}).medium===3&&endBoxOpen()&&/Another/.test(document.querySelector('#modalBtns').textContent)&&/Silly/.test(document.querySelector('#modal').textContent)`), o); }
+    await sleep(600); await tapSel('#modalBtns .nav-go'); await sleep(200);
+    check('🎲 Another rolls a new choice', await ev(`KC.view==='choice'&&!endBoxOpen()`));
+    await ev(`kcBook()`); await sleep(100);
+    check('…the recipe book is plain again (no silly colors)', await ev(`!document.querySelector('#kcPlay').classList.contains('silly')`));
+
+    // ⏱️ speed
+    await ev(`closeModal();P().kitchen.fast={};KC_TEST_SEED='v196-speed';KC.choice={rid:'fruit',lvl:'easy',twist:'speed'};kcChoiceView(false)`); await sleep(100);
+    await tapSel('#kcChCook'); await sleep(1300);
+    check('⏱️ Speed Round: a stopwatch counts up', await ev(`!!document.querySelector('#kcClock')&&KC.run.ms>=1000`), await ev('KC.run.ms'));
+    { await ev(`NAV_HOLD.on=true`); const m0=await ev('KC.run.ms'); await sleep(700); const m1=await ev('KC.run.ms'); await ev(`NAV_HOLD.on=false`);
+      check('…and waits while ⏸️ paused', m0===m1, [m0,m1]); }
+    { const o={seen:[]}; await playAll(o);
+      check('…the end box shows the time and saves her best', !o.stuck&&await ev(`endBoxOpen()&&/⏱️/.test(document.querySelector('#modal').textContent)&&P().kitchen.fast.fruit.easy>=1000`), [o, await ev('P().kitchen.fast')]); }
+    await ev(`closeModal();KC.choice={rid:'fruit',lvl:'easy',twist:'speed'};kcStart('fruit','easy',null,'speed')`); await sleep(200);
+    { const o={seen:[]}; await playAll(o);
+      check('…a second time it compares with her best', await ev(`/best/i.test(document.querySelector('#modal').textContent)`)); }
+    await ev(`closeModal()`);
+
+    // 🤫 mystery
+    await ev(`KC_TEST_SEED='v196-myst';KC.choice={rid:'fruit',lvl:'medium',twist:'mystery'};kcChoiceView(false)`); await sleep(100);
+    await tapSel('#kcChCook'); await sleep(250);
+    check('🤫 Mystery: the recipe starts with 🤫 pick a secret and ends with 🤔 a guess', await ev(`KC.run.steps[0]==='secret'&&KC.run.steps[KC.run.steps.length-1]==='guess'&&JSON.stringify(KC.run.steps.slice(1,-1))===JSON.stringify(kcRecipe('fruit').steps.medium)&&document.querySelectorAll('#kcTools [data-sec]').length===4`));
+    await shot('KC8-secret');
+    { const k=await ev(`document.querySelectorAll('#kcTools [data-sec]')[2].dataset.sec`); await tapSel('#kcTools [data-sec]:nth-child(3)'); await sleep(1100);
+      check('…tapping a silly food keeps it as the secret', await ev(`KC.run.secret===${JSON.stringify(k)}&&KC.run.steps[KC.run.i]!=='secret'`)); }
+    { const o={seen:[]};
+      for(let n=0;n<10;n++){const s=await step();if(!s||s==='guess')break;const i0=await ev('KC.run.i');await ev('KC.run.st.auto()');let k=0;while(k++<90&&await ev(`!!KC.run&&!KC.run.done&&KC.run.i===${i0}`))await sleep(100);}
+      await sleep(200); await shot('KC8-guess');
+      const sp=await ev('speakLine()&&speakLine().t');
+      check('…then a customer tastes and asks: is it this? (👍 / 👎, read aloud)', await step()==='guess'&&await ev(`document.querySelectorAll('#kcTools [data-yes]').length===2`)&&lineOk(sp), sp);
+      for(let i=0;i<4&&await step()==='guess';i++){await tapSel('#kcTools [data-yes="0"]');await sleep(1000);}
+      await sleep(300);
+      check('…saying 👎 every time fools them ("You fooled me!"), and the recipe ends with no misses', await ev(`endBoxOpen()&&KC.run.miss===0&&(P().kitchen.stars.fruit||{}).medium===3`)); }
+    check('Chef\'s Choice recipes count for the sticker (stats.choice)', await ev(`(P().stats.choice||0)>=${ch0}+4`), await ev('P().stats.choice'));
+    await ev(`closeModal();KC_TEST_SEED='v196-myst2';kcStart('pancakes','hard',null,'mystery')`); await sleep(200);
+    { const o={seen:[]}; await playAll(o);
+      check('🥞 a 🧠 mystery recipe with 🍳 flip plays right through (the guess answered truthfully)', !o.stuck&&o.seen[0]==='secret'&&o.seen.slice(-1)[0]==='guess'&&await ev('endBoxOpen()'), o); }
+
+    // Back from a Chef's Choice recipe
+    await ev(`closeModal();KC_TEST_SEED='v196-back';KC.choice={rid:'soup',lvl:'easy',twist:'silly'};kcChoiceView(false)`); await sleep(100);
+    await tapSel('#kcChCook'); await sleep(250);
+    await ev(`kcBackKey()`); await sleep(150);
+    if(await ev('endBoxOpen()')){await sleep(600);await ev(`(b=>b&&b.click())(document.querySelector('#modalBtns .nav-back'))`);await sleep(150);}
+    check('Back from the recipe goes to the fridge, with the same choice', await ev(`KC.view==='choice'&&KC.choice.rid==='soup'&&!KC.run`));
+    await ev(`kcBackKey()`); await sleep(150);
+    check('…and Back again goes to the room', await ev(`cur==='room'&&roomNo===6`));
+
+    // 🎨 Messy Kitchen
+    check('🎨 every base and every tray thing draws as valid XML (40+ things to add)', await ev(`MX_BASE_IDS.length===6&&MX_BASE_IDS.every(b=>${xmlOk('MX_BASES[b].b()+MX_BASES[b].f()')})&&mxTray().length>=40&&mxTray().every(k=>${xmlOk('mxG(k,0,0,1)')})&&new Set(mxTray().map(mxName)).size===mxTray().length`));
+    { const bad=await ev(`(()=>{const out=[];for(const k of mxTray())for(const b of MX_BASE_IDS)for(const c of [0,2]){const n=kcCap((c===2?'extra crispy ':'')+mxName(k)+' '+MX_BASES[b].dish);
+        for(const f of MX_YUM){const t='Honey says: '+f(n);if(t.split(/\\s+/).length>20||/\\p{Extended_Pictographic}/u.test(t))out.push(t);}}return out;})()`);
+      check('…every customer line for any invention is spoken cleanly (20 words at most)', bad.length===0, bad.slice(0,4)); }
+    const coins0=await ev('P().coins'), mess0=await ev('P().stats.messy||0');
+    await ev(`handleHot('messy')`); await sleep(250);
+    check('tapping the stove opens 🎨 Messy Kitchen: pick something to cook on (6 big buttons), the 💡 stays', await ev(`cur==='kitchen'&&KC.view==='messy'&&document.querySelectorAll('#kcTools [data-base]').length===6&&getComputedStyle(document.querySelector('#kcHint')).display!=='none'&&document.querySelector('#kcBack').dataset.place==='room'&&/Messy/.test(document.querySelector('#kcTitle').textContent)`));
+    check('…and says what to do', lineOk(await ev('speakLine()&&speakLine().t')));
+    await tapSel('#kcTools [data-base="pancake"]'); await sleep(150);
+    check('🥞 pancakes to cook on, a tray of food and ✔ Serve', await ev(`MX.base==='pancake'&&document.querySelectorAll('#kcTools [data-mx]').length>=40&&!!document.querySelector('#mxServe')`));
+    await tapSel('#mxServe'); await sleep(150);
+    check('…✔ with nothing on it only says to put food on', await ev(`!endBoxOpen()&&!MX.served`));
+    await tapSel('#kcTools [data-mx="s:pickle"]'); await sleep(80); await tapSel('#kcTools [data-mx="s:pickle"]'); await sleep(80);
+    await tapSvg(400,240); await sleep(80); await tapSvg(700,100); await sleep(80);
+    check('tapping a food drops it on; with a food picked, tapping the picture puts one there (inside the pancake)', await ev(`MX.items.length===4&&MX.items.every(o=>o.k==='s:pickle'&&Math.hypot((o.x-400)/150,(o.y-238)/36)<=1.01)`), await ev('MX.items'));
+    await tapSel('#kcTools [data-mx="f:strawberry"]'); await sleep(80);
+    await tapSel('#mxMix'); await sleep(100);
+    check('🌀 Mix moves things around but keeps them all', await ev(`MX.items.length===5`));
+    await tapSel('#mxCook'); await sleep(80); await tapSel('#mxCook'); await sleep(80);
+    check('🔥 Cook twice: extra crispy', await ev(`MX.cooked===2&&!!document.querySelector('#kcStage .mx-c2')`));
+    await tapSel('#mxUndo'); await sleep(80);
+    check('↩ takes the last thing off', await ev(`MX.items.length===4`));
+    await shot('KC8-messy');
+    await ev(`kcBackKey()`); await sleep(200);
+    check('Back with an unserved dish asks first (⏸️)', await ev(`endBoxOpen()&&!!document.querySelector('#modalBtns .nl-stay')`));
+    await sleep(600); await tapSel('#modalBtns .nl-stay'); await sleep(150);
+    check('…▶ Keep playing keeps the dish', await ev(`KC.view==='messy'&&MX.items.length===4`));
+    await tapSel('#mxServe'); await sleep(300);
+    { const t=await ev(`document.querySelector('#modal').textContent`);
+      check('✔ Serve: a customer tastes "Extra crispy pickle pancakes" on the end box (⬅ room, 🔁 Again)', /Extra crispy pickle pancakes/.test(t)&&await ev(`endBoxOpen()&&/Again/.test(document.querySelector('#modalBtns').textContent)&&!!document.querySelector('#modal .kc-served svg')&&!!document.querySelector('#modal .mx-endpic')`), t.slice(0,200));
+      check('…the thank-you is read aloud', lineOk(await ev('KC.line'))&&/ says: /.test(await ev('KC.line'))); }
+    check('…no coins (a sandbox), but it counts for the sticker and the pet', await ev(`P().coins===${coins0}&&P().stats.messy===${mess0}+1`));
+    await shot('KC8-messy-served');
+    await sleep(600); await tapSel('#modalBtns .nav-go'); await sleep(200);
+    check('🔁 Again starts a new dish', await ev(`KC.view==='messy'&&!MX.base&&MX.items.length===0`));
+    await ev(`kcBackKey()`); await sleep(150);
+    check('…Back with nothing made goes straight to the room', await ev(`cur==='room'&&!endBoxOpen()`));
+
+    // 🧸 Little mode
+    await ev(`closeModal();P().little.lock=true;LOCK.open='';save();applyLock();goRoom(6);show('room')`); await sleep(150);
+    await ev(`handleHot('fridge')`); await sleep(200);
+    { const r=await ev(`(()=>{const p=P(),a=[...Array(40)].map(()=>kcChoiceMake(p));return {lv:[...new Set(a.map(c=>c.lvl))].join(),tw:[...new Set(a.map(c=>c.twist))].sort().join()};})()`);
+      check('🧸 Little mode: the fridge opens, always 🐣 Easy, and never the ⏱️ stopwatch', await ev(`cur==='kitchen'&&KC.view==='choice'`)&&r.lv==='easy'&&r.tw==='mystery,silly', r); }
+    await ev(`kcStop();show('room')`); await sleep(100); await ev(`handleHot('messy')`); await sleep(200);
+    check('🧸 …and 🎨 Messy Kitchen opens too', await ev(`cur==='kitchen'&&KC.view==='messy'`));
+    await ev(`kcStop();P().little.lock=false;save();applyLock();show('room')`); await sleep(100);
+
+    check('an old save with no ⏱️ bests gets the defaults', await ev(`(()=>{const q=JSON.parse(JSON.stringify(P()));delete q.kitchen.fast;normalize(q);const z=JSON.parse(JSON.stringify(P()));z.kitchen.fast={fruit:{easy:'12000',medium:-5}};normalize(z);return JSON.stringify(q.kitchen.fast)==='{}'&&z.kitchen.fast.fruit.easy===12000&&z.kitchen.fast.fruit.medium===0&&z.kitchen.fast.fruit.hard===0;})()`));
+
+    // 📱 an upright phone
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true}); await sleep(250);
+    const onPhone=sel=>ev(`[...document.querySelectorAll(${JSON.stringify(sel)})].filter(b=>{const r=b.getBoundingClientRect();return !(r.height>=48&&r.width>=48&&r.right<=391&&r.left>=-1&&r.bottom<=845);}).map(b=>b.id||b.dataset.base||b.className)`);
+    await ev(`show('kitchen');KC.choice={rid:'cake',lvl:'hard',twist:'mystery'};kcChoiceView(false)`); await sleep(200); await shot('KC8-phone-choice');
+    { const bad=await onPhone('#kcBook button,#kcBack'); check('📱 390 px phone: the fridge buttons are 48 px or more and on screen', bad.length===0, bad); }
+    await ev(`KC.view='messy';kcMessyStart()`); await sleep(200);
+    { const bad=await onPhone('#kcTools button,#kcBack,#kcHint'); check('📱 …the 6 things to cook on too', bad.length===0, bad); }
+    await ev(`mxBase('pizza')`); await sleep(200); await shot('KC8-phone-messy');
+    { const bad=await onPhone('#mxMix,#mxCook,#mxUndo,#mxNew,#mxServe,#kcBack,#kcHint');
+      const tray=await ev(`(()=>{const t=document.querySelector('.mx-tray').getBoundingClientRect(),b=document.querySelector('.mx-food').getBoundingClientRect();return t.right<=391&&b.height>=48&&b.width>=48&&document.querySelector('.mx-tray').scrollWidth>t.width;})()`);
+      check('📱 …and in Messy Kitchen: the 5 tool buttons fit, the food tray scrolls sideways', bad.length===0&&tray, [bad,tray]); }
+    await send('Emulation.setDeviceMetricsOverride',{width:1180,height:820,deviceScaleFactor:1,mobile:false}); await sleep(200);
+    check('stickers: 🧊 Chef\'s Choice and 🎨 Messy Chef', await ev(`['chefChoice','chefMessy'].every(id=>(s=>!!s&&s.have(P())>=1)(STICKERS.find(s=>s.id===id)))`));
+    await ev(`KC_TEST_SEED=null;closeModal();kcStop();show('room')`);
+    check('Gift Story: v1.96 Chef\'s Choice', await ev(`(g=>!!g&&g.news.length>=2)(GIFT_TIMELINE.find(g=>g.v==='1.96'))`));
     await ev(`closeModal();{const o=JSON.parse(window._kcSaved),p=P();setBand(p,o.band);p.coins=o.coins;p.little.lock=o.lock;}LOCK.open='';save();applyEasy();roomNo=1;show('room')`);
   }
   console.log(`\n${ok} passed, ${bad} failed`);

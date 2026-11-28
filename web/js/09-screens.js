@@ -195,6 +195,8 @@ function handleHot(h){
   else if(h==='recipes'){SFX.click();kcOpen('book');} // the Kitchen's 📖 recipe book (section 79, v1.91)
   else if(h==='sink'){SFX.click();kcOpen('sink');} // the Kitchen's sink: the washing toy (section 79)
   else if(h==='order'){SFX.click();kcOrderOpen();} // the Kitchen's 🛎️ order window: customers (section 87, v1.95)
+  else if(h==='fridge'){SFX.click();kcChoiceOpen();} // the Kitchen's 🧊 fridge: Chef's Choice (section 88, v1.96)
+  else if(h==='messy'){SFX.click();kcMessyOpen();} // the Kitchen's stove: 🎨 Messy Kitchen (section 89, v1.96)
   else if(h==='pet'){petTap();} // section 22
   else if(h==='gift'){giftOpen();} // section 32
   else if(h==='visitor'){visitTap();} // a friend with a wish (section 42, v1.41)

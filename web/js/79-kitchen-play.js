@@ -3,7 +3,9 @@
    79. 🍳 KITCHEN PLAY (v1.91): the recipe book, the step runner, stars, coins and the 🍽️ Dish Book
    scr-kitchen has 5 views (KC.view): 'book' (the 8 recipe pages + 🐣 🌟 🧠 level tabs), 'play' (a recipe, one station at a
    time), 'dishes' (the 🍽️ Dish Book), 'sink' (the washing toy, no goals) and since v1.95 'order' (a 🛎️ customer or the 📅
-   Daily Special, section 87; drawn in #kcBook). The room's 📖 opens 'book', the 🫧 sink 'sink', the 🛎️ window 'order'.
+   Daily Special, section 87; drawn in #kcBook), and since v1.96 'choice' (🧊 Chef's Choice, section 88; in #kcBook) and 'messy'
+   (🎨 Messy Kitchen, section 89; in #kcPlay). The room's 📖 opens 'book', the 🫧 sink 'sink', the 🛎️ window 'order',
+   the 🧊 fridge 'choice', the stove 'messy'.
    A recipe is a list of stations (KC_RECIPES, section 80); each station (KC_STATIONS, section 81) is {start(ctx)} and returns
    {stop(), hint()}. ctx gives it: lvl, rnd (one seeded random for the whole recipe, brRand), the stage and tool boxes,
    say(shown, spoken) for its prompt, miss(words) for a wrong try, help() (true once it should show the answer), done().
@@ -31,20 +33,23 @@ function kcOpen(view){KC.view=view==='sink'?'sink':'book';show('kitchen');}
 function renderKitchen(){
   const p=P(); if(!p) return;
   if(p.easy||lockOn()) p.kitchen.level='easy';
-  if(KC.view==='sink') kcSinkStart(); else if(KC.view==='order') kcOrderView(false); else kcBook();
+  if(KC.view==='sink') kcSinkStart(); else if(KC.view==='order') kcOrderView(false); else if(KC.view==='choice') kcChoiceView(false);
+  else if(KC.view==='messy') kcMessyStart(); else kcBook();
 }
 function kcViews(v){
   KC.view=v;
-  $('#kcBook').classList.toggle('hidden',v!=='book'&&v!=='order'); $('#kcDishes').classList.toggle('hidden',v!=='dishes');
-  $('#kcPlay').classList.toggle('hidden',v!=='play'&&v!=='sink'); $('#kcPlay').classList.toggle('sink',v==='sink');
+  $('#kcBook').classList.toggle('hidden',v!=='book'&&v!=='order'&&v!=='choice'); $('#kcDishes').classList.toggle('hidden',v!=='dishes');
+  $('#kcPlay').classList.toggle('hidden',v!=='play'&&v!=='sink'&&v!=='messy'); $('#kcPlay').classList.toggle('sink',v==='sink');
+  $('#kcPlay').classList.toggle('messy',v==='messy'); if(v!=='play'){$('#kcPlay').classList.remove('silly');kcClockShow(null);} // 🧊 twists (section 88)
   const o=v==='play'&&KC.run?KC.run.order:v==='order'?KC.order:null; // 🛎️ an order goes back to its window, the 📅 Special to the book
-  backBtn('#kcBack',v==='play'?(o&&!o.special?'order':'recipes'):v==='dishes'||(v==='order'&&o&&o.special)?'recipes':'room');
+  const tw=v==='play'&&KC.run&&KC.run.twist; // 🧊 a Chef's Choice recipe goes back to the fridge
+  backBtn('#kcBack',v==='play'?(tw?'fridge':o&&!o.special?'order':'recipes'):v==='dishes'||(v==='order'&&o&&o.special)?'recipes':'room');
   $('#kcTitle').textContent=v==='dishes'?'🍽️ My Dishes':v==='sink'?'🫧 Sink':v==='play'&&KC.run?`${KC.run.r.icon} ${KC.run.r.name}`
-    :v==='order'?(o&&o.special?"📅 Today's Special":'🛎️ Orders'):'📖 Recipes';
+    :v==='order'?(o&&o.special?"📅 Today's Special":'🛎️ Orders'):v==='choice'?"🧊 Chef's Choice":v==='messy'?'🎨 Messy Kitchen':'📖 Recipes';
 }
 // Everything a station or the sink left running stops here (leaving the screen, a new step, Back).
 function kcStop(){
-  KC.tok++; clearTimeout(KC.idle);
+  KC.tok++; clearTimeout(KC.idle); kcClockStop();
   if(KC.run&&KC.run.st&&KC.run.st.stop) KC.run.st.stop();
   if(KC.sink&&KC.sink.stop) KC.sink.stop();
   KC.sink=null; if(cur!=='kitchen') KC.run=null;
@@ -76,11 +81,12 @@ $('#kcBook').addEventListener('click',e=>{
 });
 
 /* ---------- the step runner ---------- */
-function kcStart(rid,lvl,order){ // order: a 🛎️ customer's order (section 87), or none
+function kcStart(rid,lvl,order,twist){ // order: a 🛎️ customer's order (section 87), or none; twist: a 🧊 Chef's Choice twist (section 88)
   const p=P(), r=kcRecipe(rid); if(!p||!r||r.soon) return; kcStop();
   const seed=window.KC_TEST_SEED||`${rid}:${lvl}:${Date.now().toString(36)}:${Math.random().toString(36).slice(2,6)}`;
-  KC.run={r,lvl,seed,rnd:brRand(seed),steps:r.steps[lvl],i:-1,miss:0,sMiss:0,touched:false,done:false,dish:{f:[],c:[],rim:[]},st:null,order:order||null};
-  kcViews('play'); kcNext();
+  const steps=twist==='mystery'?['secret'].concat(r.steps[lvl],['guess']):r.steps[lvl]; // 🤫 two extra steps that can't be missed
+  KC.run={r,lvl,seed,rnd:brRand(seed),steps,i:-1,miss:0,sMiss:0,touched:false,done:false,dish:{f:[],c:[],rim:[]},st:null,order:order||null,twist:twist||null};
+  kcViews('play'); kcClockStart(KC.run); kcNext();
 }
 function kcNext(){
   const R=KC.run; if(!R) return;
@@ -88,7 +94,7 @@ function kcNext(){
   R.i++; R.sMiss=0;
   if(R.i>=R.steps.length){kcFinish();return;}
   $('#kcSteps').innerHTML=R.steps.map((s,i)=>`<i class="${i<R.i?'done':i===R.i?'on':''}" aria-hidden="true">${(R.r.icons&&R.r.icons[s])||KC_ICON[s]||'⭐'}</i>`).join('');
-  $('#kcStage').innerHTML=''; $('#kcTools').innerHTML=''; $('#kcSay').textContent='';
+  $('#kcStage').innerHTML=''; $('#kcTools').innerHTML=''; $('#kcSay').textContent=''; kcTwistStep(R);
   const tok=++KC.tok, ctx=kcCtx(R,tok);
   R.st=KC_STATIONS[R.steps[R.i]].start(ctx)||{};
   kcIdle();
@@ -112,12 +118,12 @@ function kcIdle(){
 $('#kcStage').addEventListener('pointerdown',()=>{if(KC.run){KC.run.touched=true;kcIdle();}});
 $('#kcHint').onclick=()=>{const R=KC.run, s=R?R.st:KC.sink; if(s&&s.hint){SFX.click();s.hint();kcIdle();}};
 function kcCheer(){const s=$('#kcStage'), d=document.createElement('div');d.className='kc-cheer';d.innerHTML='✨<b>⭐</b>✨';s.appendChild(d);setTimeout(()=>d.remove(),900);}
-const kcMid=()=>KC.view==='play'&&!!KC.run&&!KC.run.done&&(KC.run.i>0||KC.run.touched);
+const kcMid=()=>KC.view==='play'&&!!KC.run&&!KC.run.done&&(KC.run.i>0||KC.run.touched)||kcMessyMid(); // 🎨 an unserved dish (section 89)
 
 /* ---------- the end: stars, coins, the dish ---------- */
 function kcStarsFor(lvl,miss){return lvl==='easy'?3:lvl==='medium'?(miss<=1?3:miss<=3?2:1):(miss===0?3:miss<=2?2:1);}
 function kcFinish(){
-  const p=P(), R=KC.run; if(!p||!R) return; R.done=true; clearTimeout(KC.idle);
+  const p=P(), R=KC.run; if(!p||!R) return; R.done=true; clearTimeout(KC.idle); kcClockStop();
   const stars=kcStarsFor(R.lvl,R.miss), was=kcStars(p,R.r.id,R.lvl), fresh=Math.max(0,stars-was);
   const S=p.kitchen.stars[R.r.id]=Object.assign({easy:0,medium:0,hard:0},p.kitchen.stars[R.r.id]); S[R.lvl]=Math.max(was,stars);
   const dish={id:uid(),r:R.r.id,lv:R.lvl,f:R.dish.f.slice(0,18),c:R.dish.c.slice(0,16),rim:R.dish.rim.slice(0,KC_RIM_N),at:Date.now()};
@@ -127,18 +133,19 @@ function kcFinish(){
   if(fresh){coins=fresh*KC_STAR_COINS[R.lvl];earn(coins,'⭐',innerWidth/2,innerHeight/2);}
   else coins=gameEarn('kitchen',KC_REPLAY,'🍳',innerWidth/2,innerHeight/2);
   const sv=R.order?kcServe(p,R,dish):null, O=R.order; // 🛎️ the customer eats (section 87)
+  const tw=kcTwistEnd(p,R); // 🧊 the twist's line, ⏱️ time and best (section 88)
   save(); SFX.cheer(); checkStickers();
   const fact=R.r.facts[Math.floor(R.rnd()*R.r.facts.length)], easy=p.easy;
   KC.line=sv?sv.line:`Yum! You made a ${R.r.say}! ${fact}`;
   endBox({title:`${R.r.icon} Yum! ${esc(R.r.name)}`,
     body:`<div class="kc-end"><svg viewBox="-96 -132 192 140" aria-hidden="true">${kcDishG(dish)}</svg>`
       +`<div class="kc-endst">${[1,2,3].map(n=>`<i class="${stars>=n?'on':''}">⭐</i>`).join('')}</div>`
-      +(sv?sv.html:'')
+      +(sv?sv.html:'')+tw
       +(coins+(sv?sv.c:0)?`<div class="kc-coins">+${coins+(sv?sv.c:0)} 🪙${fresh?` · ${fresh} new ⭐`:''}</div>`:'')
       +(easy||sv?'':`<p class="kc-fact">💡 ${esc(fact)}</p>`)+`</div>`,
-    back:O&&!O.special?{to:'room',on:()=>show('room')}:{to:'recipes',on:kcBook},
+    back:R.twist||(O&&!O.special)?{to:'room',on:()=>show('room')}:{to:'recipes',on:kcBook},
     mid:[{text:'🍽️ Put it out',on:()=>{kcPutOut(dish);kcBook();}}],
-    go:O&&!O.special?{text:'🛎️ Next order',on:()=>kcOrderView(false)}:{text:'🔁 Again',on:()=>kcStart(R.r.id,R.lvl,O)}});
+    go:R.twist?{text:'🎲 Another',on:()=>kcChoiceView(true)}:O&&!O.special?{text:'🛎️ Next order',on:()=>kcOrderView(false)}:{text:'🔁 Again',on:()=>kcStart(R.r.id,R.lvl,O)}});
   tell(KC.line);
 }
 // 🍽️ A dish becomes a decoration in the room the Kitchen screen was opened from (usually the Kitchen).
@@ -178,7 +185,8 @@ function kcSinkStart(){
 
 /* ---------- getting around + words ---------- */
 function kcBackKey(){
-  if(KC.view==='play'){const o=KC.run&&KC.run.order;navBack(o&&!o.special?()=>kcOrderView(false):kcBook);return;}
+  if(KC.view==='play'){const o=KC.run&&KC.run.order;navBack(KC.run&&KC.run.twist?()=>kcChoiceView(false):o&&!o.special?()=>kcOrderView(false):kcBook);return;}
+  if(KC.view==='messy'){navBack(()=>{kcStop();show('room');});return;}
   if(KC.view==='dishes'||(KC.view==='order'&&KC.order&&KC.order.special)){kcBook();return;}
   kcStop(); show('room');
 }
@@ -191,6 +199,7 @@ function kcSpeak(){
   if(KC.view==='book') return {k:'kc:book',t:p.easy||lockOn()?SPK_FIXED.kcBookEasy:SPK_FIXED.kcBook};
   if(KC.view==='dishes') return {k:'kc:dishes',t:SPK_FIXED.kcDishes};
   if(KC.view==='order'&&KC.order) return {k:'kc:order:'+KC.order.seed+':'+KC.order.lvl,t:kcOrderLine(KC.order)};
+  if(KC.view==='choice'&&KC.choice) return {k:'kc:choice:'+KC.rolls,t:kcChoiceLine(KC.choice)};
   return {k:'kc:'+KC.view+':'+KC.lineN,t:KC.line};
 }
 
