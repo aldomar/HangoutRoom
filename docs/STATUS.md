@@ -16,7 +16,7 @@ _Last updated: 2026-11-28_
     make(r, lvl), ok(pz, lvl)}` and `kcMake(id, lvl, r)`; a puzzle is plain data (`shown`, `say`, `hint`, `choices`/`answer`…).
     The bowl uses `count`, the plate `order` (🌟) and `pattern` (🧠, now 6 kinds). No save change.
   - The owner tried the Kitchen on the iPad with the children (2026-11-28): it went well, so section 4 started.
-  - ✅ v1.93 🥞 Pancake Stack, section 4's first recipe: branch `feature/kitchen-pancakes`, stacked on `feature/kitchen-challenges`.
+  - ✅ v1.93 🥞 Pancake Stack, section 4's first recipe: PR #98 on branch `feature/kitchen-pancakes`, stacked on `feature/kitchen-challenges`.
     New file `83-kitchen-pancakes.js`: stations `crack scoop pour stir flip tops`, pancake toppings added to `KC_TOPS`
     (`blueberry strawberry chip banana`, saved inside dishes), `KC_DISH_ART.pancakes` (a dish recipe can have its own picture;
     the book uses each recipe's `sample`). `kcMake(id, lvl, r, o)` takes a recipe's own things (flour, eggs, rows). 🍳 Flip runs
