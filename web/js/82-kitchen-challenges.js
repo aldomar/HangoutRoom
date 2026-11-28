@@ -4,14 +4,15 @@
    One maker per kind of challenge, like 🎲 Free Play's FP_MAKERS (section 44):
      KC_MAKERS[id] = {name, lvls, make(r, lvl), ok(pz, lvl)}
    make() turns a seeded random function (brRand, section 29) into a puzzle; ok() checks it with the maker's own rules.
-   kcMake(id, lvl, r) rolls until ok() holds, so a station never shows a broken puzzle.
+   kcMake(id, lvl, r, o) rolls until ok() holds, so a station never shows a broken puzzle. o (optional, v1.93) lets a recipe ask
+   for its own thing: scoop {ing}, scale {thing:[one, many], max} or {ing}, tops {rows:1} (🧠 Hard: N things in R equal rows).
    Every puzzle is plain data (no drawing, no functions), with at least:
      {k: maker id, lvl, shown: the line on screen (emoji are fine), say: the spoken line (30 words at most, no emoji),
       hint: a short spoken help line (20 words at most)}
    A puzzle with buttons to pick from has choices[] (strings) and answer (one of them); pics[] (emoji) go with choices
    when the choice is a picture. Fractions are counted in quarters (q: 1 = ¼ cup), so the math stays in whole numbers.
    Nothing here is saved: puzzles are made fresh each play. The smoke test runs every maker at every level over many seeds.
-   Used so far by the 🥗 Fruit Salad's 🥣 bowl (count) and ✨ plate (order, pattern); the rest are for recipes 2-8.
+   Used by the 🥗 Fruit Salad's 🥣 bowl (count) and ✨ plate (order, pattern), and since v1.93 the 🥞 Pancakes (scale, scoop, tops).
    ===================================================================== */
 const KC_MAKERS={};
 const kcCap=s=>s[0].toUpperCase()+s.slice(1);
@@ -26,11 +27,11 @@ function kcChoices(r,answer,wrong,n){ // the answer + up to n-1 different wrong 
   const w=[...new Set(wrong.map(String))].filter(x=>x!==String(answer));
   return kcShuf(r,[String(answer)].concat(kcShuf(r,w).slice(0,(n||3)-1)));
 }
-function kcMake(id,lvl,r){
+function kcMake(id,lvl,r,o){
   const M=KC_MAKERS[id]; if(!M) return null;
   if(!M.lvls.includes(lvl)) lvl=M.lvls[0];
   let pz=null;
-  for(let i=0;i<30;i++){pz=M.make(r,lvl);if(M.ok(pz,lvl))return pz;}
+  for(let i=0;i<30;i++){pz=M.make(r,lvl,o);if(M.ok(pz,lvl))return pz;}
   return null;
 }
 
@@ -122,8 +123,11 @@ KC_MAKERS.grow={name:'Growing patterns',lvls:['easy','medium','hard'],make(r,L){
 /* ---------- 🫐 tops: counting toppings (5 blueberries; 3 rows of 4; mushrooms on half the pizza) ---------- */
 const KC_TOP_THINGS=[['blueberry','blueberries'],['strawberry','strawberries'],['chocolate chip','chocolate chips'],['banana slice','banana slices']];
 const KC_PIZZA_THINGS=[['mushrooms','🍄'],['olives','🫒'],['peppers','🫑'],['tomatoes','🍅'],['pineapple','🍍']];
-KC_MAKERS.tops={name:'Counting toppings',lvls:['easy','medium','hard'],make(r,L){
+KC_MAKERS.tops={name:'Counting toppings',lvls:['easy','medium','hard'],make(r,L,o){
   const T=kcPick(r,KC_TOP_THINGS);
+  if(L==='hard'&&o&&o.rows){const rows=kcInt(r,2,3), cols=kcInt(r,3,5), n=rows*cols; // 🥞 Pancakes: share them into equal rows
+    return {k:'tops',lvl:L,kind:'rows',rows,cols,n,thing:T[0],shown:`🫐 Put ${n} ${T[1]} in ${rows} equal rows!`,
+      say:`Put ${n} ${T[1]} in ${rows} rows, with the same number in every row.`,hint:`Share ${n} into ${rows} rows. How many go in each row?`};}
   if(L==='easy'){const n=kcInt(r,2,8);
     return {k:'tops',lvl:L,kind:'n',n,thing:T[0],shown:`🫐 Put ${n} ${n===1?T[0]:T[1]} on top!`,say:`Put ${n} ${n===1?T[0]:T[1]} on top.`,hint:`Count up to ${n}.`};}
   if(L==='medium'){const rows=kcInt(r,2,3), cols=kcInt(r,2,5);
@@ -147,12 +151,12 @@ KC_MAKERS.tops={name:'Counting toppings',lvls:['easy','medium','hard'],make(r,L)
 /* ---------- 🥄 scoop: measure with scoops (q = quarter cups) ----------
    target q; scoops: the scoop sizes on the counter; answer: the fewest scoops {size: count}. Any mix that adds up is right
    (kcScoopOk). */
-KC_MAKERS.scoop={name:'Scoop math',lvls:['easy','medium','hard'],make(r,L){
+KC_MAKERS.scoop={name:'Scoop math',lvls:['easy','medium','hard'],make(r,L,o){
   let q, scoops;
   if(L==='easy'){q=4*kcInt(r,1,5);scoops=[4];}
   else if(L==='medium'){q=2*kcInt(r,2,6);scoops=[2];}
   else{q=kcPick(r,[3,5,6,7,9,10,11]);scoops=[2,1];}
-  const ing=kcPick(r,['flour','sugar','oats','rice']);
+  const ing=o&&o.ing||kcPick(r,['flour','sugar','oats','rice']);
   const answer={}; let left=q; scoops.forEach(s=>{answer[s]=Math.floor(left/s);left-=answer[s]*s;});
   const taps=Object.values(answer).reduce((a,b)=>a+b,0);
   const tools=scoops.length>1?'the half cup and the quarter cup scoops':'the '+kcScoopSay(scoops[0]);
@@ -174,12 +178,12 @@ KC_MAKERS.parts={name:'Equal parts',lvls:['easy','medium','hard'],make(r,L){
 
 /* ---------- ✖️ scale: double a recipe, or make half (🌟 Medium and 🧠 Hard) ---------- */
 const KC_SCALE_THINGS=[['egg','eggs'],['banana','bananas'],['spoon of honey','spoons of honey'],['apple','apples']];
-KC_MAKERS.scale={name:'Scaling a recipe',lvls:['medium','hard'],make(r,L){
-  if(L==='medium'){const T=kcPick(r,KC_SCALE_THINGS), n=kcInt(r,1,6), a=2*n;
+KC_MAKERS.scale={name:'Scaling a recipe',lvls:['medium','hard'],make(r,L,o){
+  if(L==='medium'){const T=o&&o.thing||kcPick(r,KC_SCALE_THINGS), n=kcInt(r,1,o&&o.max||6), a=2*n;
     return {k:'scale',lvl:L,kind:'double',from:n,answer:String(a),choices:kcChoices(r,a,[n+2,a+1,a-1,n+1],3),
       shown:`✖️ Double it! ${n} ${n===1?T[0]:T[1]} becomes…?`,say:`Double the recipe! ${n} ${n===1?T[0]:T[1]} becomes how many?`,hint:`Double means two times. ${n} and ${n} more.`};}
   // 🧠 half a batch, in quarter cups: ½ → ¼, 1 → ½, 1½ → ¾, 2 → 1, 3 → 1½
-  const q=kcPick(r,[2,4,6,8,12]), h=q/2, ing=kcPick(r,['milk','flour','sugar','water']);
+  const q=kcPick(r,[2,4,6,8,12]), h=q/2, ing=o&&o.ing||kcPick(r,['milk','flour','sugar','water']);
   const wrong=[q,h+2,h+1,h*2].filter(x=>x>0&&x!==h&&x%1===0).map(kcCups);
   return {k:'scale',lvl:L,kind:'half',q,answer:kcCups(h),choices:kcChoices(r,kcCups(h),wrong,3),
     shown:`➗ Half a batch! ${kcCups(q)} of ${ing} becomes…?`,say:`Make half a batch. ${kcCupsSay(q)} of ${ing} becomes how much?`,hint:'Half means split it into two equal parts.'};

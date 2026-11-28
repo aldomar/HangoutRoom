@@ -1601,6 +1601,9 @@ Sections (one PR each unless noted):
    sequence, time, sort, spell, money. The Fruit Salad's bowl and plate use them; the smoke test runs every level of each over 300 seeds.
 4. **The other stations and recipes 2–8**, one recipe at a time, in order (🥞 Pancakes, 🥪 Sandwich Shop, 🍕 Pizza, 🍲 Veggie Soup,
    🍪 Cookies, 🍨 Smoothie & Sundae, 🎂 Birthday Cake).
+   - ✅ **v1.93 🥞 Pancake Stack** (branch `feature/kitchen-pancakes`, stacked on `feature/kitchen-challenges`): new file
+     `83-kitchen-pancakes.js` with the stations 🥚 crack, 🥄 scoop, 🥛 pour, 🌀 stir, 🍳 flip and 🫐 tops, and the stack dish
+     (`KC_DISH_ART`). Easy 4 / Medium 5 / Hard 6 steps. No save change.
 5. **Replay layer:** customers at the 🛎️ order window (the friends from the games: Mochi, Boo, Bolt, Zip…), 🧊 Chef's Choice at the
    fridge (Free Play with a twist), variants, Messy Kitchen sandbox, a Daily Special (+5 once a day, no streak), 👯 co-op and
    cook-off (`tgPick`, `tgPay`), star prizes (`award:1`), giving a dish as a gift (on one iPad; gift codes can't carry a dish).

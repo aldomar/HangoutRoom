@@ -6553,7 +6553,7 @@ let ok=0,bad=0; function check(name,cond,extra){if(cond){ok++;console.log('  ok 
 
     // the recipe book
     await ev(`handleHot('recipes')`); await sleep(200);
-    check('📖 opens the recipe book: 8 pages, 7 of them 🔜 Soon, #1 says ⭐ Start here, ⬅ Kitchen', await ev(`cur==='kitchen'&&KC.view==='book'&&document.querySelectorAll('#kcBook .kc-rcp').length===8&&document.querySelectorAll('#kcBook .kc-rcp.soon').length===7&&!!document.querySelector('#kcBook .kc-first')&&document.querySelector('#kcBack').textContent.includes('Kitchen')`));
+    check('📖 opens the recipe book: 8 pages, the ones not built yet 🔜 Soon, #1 says ⭐ Start here, ⬅ Kitchen', await ev(`cur==='kitchen'&&KC.view==='book'&&document.querySelectorAll('#kcBook .kc-rcp').length===8&&document.querySelectorAll('#kcBook .kc-rcp.soon').length===KC_RECIPES.filter(r=>r.soon).length&&!!document.querySelector('#kcBook .kc-first')&&document.querySelector('#kcBack').textContent.includes('Kitchen')`));
     check('…3 level tabs 🐣 🌟 🧠, and the book has its spoken line', await ev(`document.querySelectorAll('#kcTabs [data-lvl]').length===3`)&&await lineOk());
     await ev(`document.querySelector('#kcBook [data-rcp="pizza"]').click()`); await sleep(80);
     check('a 🔜 page only says it is coming soon', await ev(`KC.view==='book'&&document.querySelector('#toast').textContent.includes('coming')`));
@@ -6731,6 +6731,150 @@ let ok=0,bad=0; function check(name,cond,extra){if(cond){ok++;console.log('  ok 
     }
     await ev(`KC_TEST_SEED=null;kcBook();show('room')`);
     check('Gift Story: v1.92 Kitchen puzzles', await ev(`(g=>!!g&&g.news.length>=2)(GIFT_TIMELINE.find(g=>g.v==='1.92'))`));
+  }
+
+  console.log('Kitchen: 🥞 Pancake Stack (v1.93)');
+  {
+    await ev(`closeModal();stkPaused=true;window._pcSaved=JSON.stringify({band:P().band,coins:P().coins,lock:P().little.lock});setBand(P(),'normal');P().little.lock=false;LOCK.open='';save();applyEasy();goRoom(6);show('room')`); await sleep(150);
+    const at=async sel=>ev(`(e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};})(document.querySelector(${JSON.stringify(sel)}))`);
+    const tap=async(x,y)=>{await mouse('mousePressed',x,y);await mouse('mouseReleased',x,y);};
+    const tapSel=async sel=>{const c=await at(sel);if(c)await tap(c.x,c.y);return c;};
+    const svgAt=async(x,y)=>ev(`(()=>{const s=document.querySelector('#kcStage svg'),p=new DOMPoint(${x},${y}).matrixTransform(s.getScreenCTM());return {x:p.x,y:p.y};})()`);
+    const tapSvg=async(x,y)=>{const p=await svgAt(x,y);await tap(p.x,p.y);};
+    const step=()=>ev(`KC.run&&!KC.run.done?KC.run.steps[KC.run.i]:''`);
+    const lineOk=async()=>ev(`(L=>!!L&&!!L.t&&L.t.split(/\\s+/).length<=20&&!/\\p{Extended_Pictographic}/u.test(L.t))(speakLine())`);
+    const lines=[];
+    async function crack(o){
+      const ask=await ev('KC.run.st.ask()');
+      if(ask){o.ask=ask;await tapSel(`#kcTools [data-ans="${ask}"]`);await sleep(150);}
+      const need=await ev('KC.run.st.need()'); o.eggs=need;
+      for(let k=0;k<need&&await step()==='crack';k++){
+        for(let t=0;t<3;t++){await tapSvg(400,118);await sleep(120);}
+        await sleep(750);
+        for(let n=0;n<4&&await ev('KC.run.st&&KC.run.st.bits?KC.run.st.bits():0');n++){o.bits=(o.bits||0)+1;await tapSel('#kcStage [data-bit]');await sleep(150);}
+        await sleep(150);
+      }
+    }
+    async function scoop(lvl,o){
+      const ans=await ev('KC.run.st.answer');
+      if(o.emptyDone){await tapSel('#pcScoopDone');await sleep(150);o.emptyMiss=await ev('KC.run.miss');}
+      for(const [s,n] of Object.entries(ans)) for(let i=0;i<n;i++){await tapSel(`#kcStage [data-sc="${s}"]`);await sleep(520);}
+      o.used=await ev('KC.run.st&&KC.run.st.used?KC.run.st.used():null');
+      if(lvl!=='easy') await tapSel('#pcScoopDone');
+    }
+    async function pour(o){
+      const t=await ev('KC.run.st.t'); o.t=t;
+      for(let i=0;i<t;i++){await tapSvg(300,300);await sleep(120);}
+      o.lvl=await ev('KC.run.st.lvl()'); await tapSel('#pcPourDone');
+    }
+    async function stir(){const T=await ev('KC.run.st.turns');for(let i=0;i<T*4&&await step()==='stir';i++){await tapSvg(400,258);await sleep(60);}}
+    async function flip(o){
+      const [z0,z1]=await ev('KC.run.st.zone'); let flips=0;
+      for(let n=0;n<600&&await step()==='flip';n++){
+        const c=await ev(`(()=>{const z=KC.run.st.zone;return (KC.run.st.cakes()||[]).find(c=>c.on&&c.v>=z[0]+0.03&&c.v<=Math.min(z[1],1.1)-0.03)||null;})()`);
+        if(c){await tapSvg(c.x,c.y-4);flips++;await sleep(120);} else await sleep(50);
+      }
+      o.flips=flips;
+    }
+    async function tops(lvl,o){
+      const pz=await ev('KC.run.st.pz'), spots=await ev('PC_SPOTS'); o.tops=pz;
+      let want;
+      if(lvl==='easy') want=spots.slice(0,pz.n);
+      else {const c0=Math.floor((5-pz.cols)/2);want=spots.filter(s=>s.rw<pz.rows&&s.c>=c0&&s.c<c0+pz.cols);}
+      for(const s of want){await tapSvg(s.x,s.y);await sleep(70);}
+      if(lvl!=='easy') await tapSel('#pcTopsDone');
+    }
+    async function play(lvl,o){
+      o=o||{};
+      await ev(`KC_TEST_SEED='pancake-test-${lvl}';show('kitchen');kcStart('pancakes','${lvl}')`); await sleep(250);
+      const seen=[];
+      for(let n=0;n<12;n++){
+        const s=await step(); if(!s) break; seen.push(s);
+        lines.push([lvl+':'+s,await lineOk(),await ev('speakLine()&&speakLine().t')]);
+        if(o.shot) await shot(`PC-${lvl}-${seen.length}-${s}`);
+        if(s==='crack') await crack(o); else if(s==='scoop') await scoop(lvl,o); else if(s==='pour') await pour(o);
+        else if(s==='stir') await stir(); else if(s==='flip') await flip(o); else if(s==='tops') await tops(lvl,o);
+        await sleep(1050);
+        if(await step()===s){o.stuck=s;break;}
+      }
+      o.seen=seen; return o;
+    }
+
+    check('🥞 Pancake Stack is built: Easy 4 / Medium 5 / Hard 6 steps, every station there', await ev(`(r=>!r.soon&&r.steps.easy.join()==='crack,scoop,flip,tops'&&r.steps.medium.join()==='crack,scoop,stir,flip,tops'&&r.steps.hard.join()==='crack,scoop,pour,stir,flip,tops'&&[].concat(r.steps.easy,r.steps.medium,r.steps.hard).every(k=>KC_STATIONS[k]&&KC_ICON[k])&&r.facts.length>=4)(kcRecipe('pancakes'))`));
+    await ev(`show('kitchen');kcBook()`); await sleep(150);
+    check('…the book: page 2 is open (6 pages left 🔜 Soon), drawn as a stack', await ev(`document.querySelectorAll('#kcBook .kc-rcp.soon').length===6&&!document.querySelector('#kcBook [data-rcp="pancakes"]').classList.contains('soon')&&!!document.querySelector('#kcBook [data-rcp="pancakes"] svg ellipse')`));
+    check('the 🫐 makers take a recipe\'s own things: flour, eggs (up to 2), toppings in equal rows on 🧠 Hard', await ev(`(()=>{for(let i=0;i<300;i++){const R=()=>brRand('pc-opt-'+i);
+      const s=kcMake('scoop',['easy','medium','hard'][i%3],R(),{ing:'flour'}), e=kcMake('scale','medium',R(),{thing:['egg','eggs'],max:2}), t=kcMake('tops','hard',R(),{rows:1});
+      if(!s||s.ing!=='flour'||!KC_MAKERS.scoop.ok(s)) return 'scoop '+i;
+      if(!e||e.from>2||+e.answer!==2*e.from||!/egg/.test(e.say)||!KC_MAKERS.scale.ok(e)) return 'eggs '+i;
+      if(!t||t.kind!=='rows'||t.n!==t.rows*t.cols||t.cols>5||t.rows>3||!KC_MAKERS.tops.ok(t,'hard')||/\\d+ rows of \\d+/.test(t.say)) return 'rows '+i;}
+      return 'ok';})()`)==='ok');
+    check('…and without them they are just as before (the same puzzle from the same seed)', await ev(`JSON.stringify(kcMake('scoop','hard',brRand('same')))===JSON.stringify(kcMake('scoop','hard',brRand('same'),undefined))&&kcMake('tops','hard',brRand('same')).kind==='frac'`));
+    check('🍳 🐣 Easy can never burn; 🌟 and 🧠 have a narrower ⭐ zone and cook faster', await ev(`PC_FLIP.easy.cap<PC_BURN&&PC_FLIP.medium.z1-PC_FLIP.medium.z0>PC_FLIP.hard.z1-PC_FLIP.hard.z0&&PC_FLIP.hard.rate>PC_FLIP.medium.rate`));
+
+    // 🐣 Easy end to end
+    const c0=await ev('P().coins');
+    const E=await play('easy',{shot:true});
+    check('🐣 Easy: Crack → Scoop → Flip → Toppings', JSON.stringify(E.seen)==='["crack","scoop","flip","tops"]'&&!E.stuck, [E.seen,E.stuck]);
+    check('…one egg; the 1-cup scoop stops when it is right; one pancake flipped twice', E.eggs===1&&E.flips===2, [E.eggs,E.flips]);
+    check('…⭐⭐⭐ and 3 × 2 coins; the dish is a stack with its toppings', await ev(`P().kitchen.stars.pancakes.easy===3`)&&await ev('P().coins')===c0+6
+      &&await ev(`(d=>d.r==='pancakes'&&d.f.length===1&&d.f[0]==='pancake'&&d.c.length===${E.tops.n}&&d.c.every(t=>t.k===${JSON.stringify(E.tops.k)}))(P().kitchen.dishes.slice(-1)[0])`), [c0,await ev('P().coins')]);
+    await shot('PC-easy-end');
+    check('…the pancake dish draws as valid XML (Dish Book, end box and the room decoration)', await ev(`(d=>['<svg xmlns="http://www.w3.org/2000/svg">'+kcDishG(d)+'</svg>','<svg xmlns="http://www.w3.org/2000/svg">'+DECOR.dish.d({dish:d})+'</svg>','<svg xmlns="http://www.w3.org/2000/svg">'+kcDishG(kcRecipe('pancakes').sample)+'</svg>'].every(x=>new DOMParser().parseFromString(x,'image/svg+xml').getElementsByTagName('parsererror').length===0)&&kcDishG(d)!==kcDishG(null))(P().kitchen.dishes.slice(-1)[0])`));
+    await sleep(550); await ev(`[...document.querySelectorAll('#modalBtns button')].find(b=>b.textContent.includes('Put it out')).click()`); await sleep(150);
+    check('🍽️ Put it out: the stack is a decoration in the Kitchen', await ev(`P().room6.items.some(i=>i.type==='dish'&&i.dish.r==='pancakes')`));
+
+    // 🌟 Medium
+    const c1=await ev('P().coins');
+    const M=await play('medium');
+    check('🌟 Medium: Crack → Scoop → Stir → Flip → Toppings', JSON.stringify(M.seen)==='["crack","scoop","stir","flip","tops"]'&&!M.stuck, [M.seen,M.stuck]);
+    check('…2 eggs, ½-cup scoops that add up, 2 pancakes (4 flips), rows of toppings', M.eggs===2&&M.flips===4&&!!M.used&&Object.keys(M.used).join()==='2'&&M.tops.kind==='rows', [M.eggs,M.flips,M.used,M.tops]);
+    check('…no misses = ⭐⭐⭐, +9', await ev(`P().kitchen.stars.pancakes.medium===3&&KC.run.miss===0`)&&await ev('P().coins')===c1+9, [c1,await ev('P().coins'),await ev('KC.run.miss')]);
+    check('…the dish has 2 pancakes and the rows of toppings', await ev(`(d=>d.f.length===2&&d.c.length===${M.tops.n})(P().kitchen.dishes.slice(-1)[0])`));
+    await sleep(550); await ev(`document.querySelector('#modalBtns .nav-back').click()`); await sleep(100);
+
+    // 🧠 Hard, with one miss (✔ on an empty bowl)
+    const c2=await ev('P().coins');
+    const H=await play('hard',{emptyDone:true,shot:true});
+    check('🧠 Hard: Crack → Scoop → Pour → Stir → Flip → Toppings', JSON.stringify(H.seen)==='["crack","scoop","pour","stir","flip","tops"]'&&!H.stuck, [H.seen,H.stuck]);
+    check('…a double batch first: the eggs cracked = the answer', !!H.ask&&H.eggs===+H.ask&&H.eggs%2===0, [H.ask,H.eggs]);
+    check('…½ + ¼ scoops; ✔ on an empty bowl is a miss', H.emptyMiss===1&&Object.keys(H.used).sort().join()==='1,2', [H.emptyMiss,H.used]);
+    check('…the milk: a tap pours ¼ cup, and the cup has no target line on Hard', H.lvl===H.t, [H.t,H.lvl]);
+    check('…3 pancakes at once (6 flips), toppings in equal rows', H.flips===6&&H.tops.kind==='rows', [H.flips,H.tops]);
+    check('…1 miss on Hard = ⭐⭐, paying 2 × 4', await ev(`P().kitchen.stars.pancakes.hard===2`)&&await ev('P().coins')===c2+8, [c2,await ev('P().coins')]);
+    await sleep(550); await ev(`document.querySelector('#modalBtns .nav-back').click()`); await sleep(100);
+    check('every pancake prompt has a spoken line: no emoji, 20 words at most', lines.every(l=>l[1]), lines.filter(l=>!l[1]));
+
+    // 🍳 too late = extra crispy (a miss on 🌟), and it still lands on the plate
+    await ev(`KC_TEST_SEED='pancake-crispy';kcStart('pancakes','medium');while(KC.run.steps[KC.run.i]!=='flip')kcNext();`); await sleep(6800);
+    check('🍳 waiting too long: "Extra crispy!" flips it by itself and counts a miss', await ev(`KC.run.miss===1&&KC.run.st.cakes()[0].side===2`), await ev(`[KC.run.miss,JSON.stringify(KC.run.st.cakes())]`));
+    // ⏸️ the pause box stops the heat
+    await ev(`kcStart('pancakes','easy');while(KC.run.steps[KC.run.i]!=='flip')kcNext();`); await sleep(900);
+    await ev(`kcBackKey()`); await sleep(200);
+    const v0=await ev(`KC.run.st.cakes()[0].v`); await sleep(800);
+    check('⏸️ Back mid-recipe asks first, and the pancake does not cook meanwhile', await ev(`navLeaveOpen()`)&&await ev(`KC.run.st.cakes()[0].v`)===v0, [v0,await ev(`KC.run.st.cakes()[0].v`)]);
+    await sleep(300); await ev(`document.querySelector('#modalBtns .nl-leave').click()`); await sleep(150);
+    check('…⬅ goes to the book', await ev(`KC.view==='book'&&!KC.run`));
+    // 🌀 circles work as well as taps
+    await ev(`KC_TEST_SEED='pancake-stir';kcStart('pancakes','medium');while(KC.run.steps[KC.run.i]!=='stir')kcNext();`); await sleep(200);
+    { const pts=[];for(let i=0;i<=40;i++){const a=i/40*2*Math.PI;pts.push(await svgAt(400+120*Math.cos(a),258+28*Math.sin(a)));}
+      await stroke(pts.map(p=>[p.x,p.y])); await sleep(100);
+      check('🌀 one circle in the bowl is one turn of the stir', await ev(`(f=>f>0.25&&f<0.45)(KC.run.st.frac())`), await ev(`KC.run.st.frac()`)); }
+    // 🥛 holding pours more than a tap
+    await ev(`KC_TEST_SEED='pancake-pour';kcStart('pancakes','hard');while(KC.run.steps[KC.run.i]!=='pour')kcNext();`); await sleep(200);
+    { const p=await svgAt(300,300); await mouse('mousePressed',p.x,p.y); await sleep(1500); await mouse('mouseReleased',p.x,p.y); await sleep(100);
+      check('🥛 press and hold pours (about 1 cup in 1.5 s)', await ev(`(l=>l>0.6&&l<2)(KC.run.st.lvl())`), await ev(`KC.run.st.lvl()`)); }
+    await shot('PC-pour-hold');
+    // 📱 an upright phone
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true}); await sleep(250);
+    await ev(`kcBook();KC_TEST_SEED='pancake-phone';kcStart('pancakes','hard');kcNext();`); await sleep(200); await shot('PC-phone-scoop');
+    check('📱 390 px phone: the scoop step\'s buttons are 48 px or more and on screen', await ev(`[...document.querySelectorAll('#kcTools button,#kcHint,#kcBack')].every(b=>{const r=b.getBoundingClientRect();return r.height>=48&&r.width>=48&&r.right<=391&&r.bottom<=845;})`));
+    await ev(`kcNext();kcNext();kcNext();`); await sleep(300); await shot('PC-phone-flip');
+    check('…the three pans fit across the screen', await ev(`(s=>{const b=s.getBoundingClientRect();return b.width<=391&&b.height>=250;})(document.querySelector('#kcStage svg'))`));
+    await send('Emulation.setDeviceMetricsOverride',{width:1180,height:820,deviceScaleFactor:1,mobile:false}); await sleep(200);
+    await ev(`kcBook();show('room')`);
+    check('Gift Story: v1.93 Pancake Stack', await ev(`(g=>!!g&&g.news.length>=2)(GIFT_TIMELINE.find(g=>g.v==='1.93'))`));
+    await ev(`closeModal();{const o=JSON.parse(window._pcSaved),p=P();setBand(p,o.band);p.coins=o.coins;p.little.lock=o.lock;}LOCK.open='';save();applyEasy();roomNo=1;show('room')`);
   }
   console.log(`\n${ok} passed, ${bad} failed`);
   console.log(errors.length?'CONSOLE ERRORS:\n'+errors.join('\n'):'No console errors');

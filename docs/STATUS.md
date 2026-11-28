@@ -1,6 +1,6 @@
 # Status / handover
 
-_Last updated: 2026-11-27_
+_Last updated: 2026-11-28_
 
 ## Where we are
 - **🍳 Phase 17: the Kitchen (agreed 2026-11-27, see "Phase 17" in `PLAN.md`).** The owner's design plan (a separate file, not in git)
@@ -14,7 +14,14 @@ _Last updated: 2026-11-27_
   - ✅ v1.92 🧩 Kitchen puzzles, section 3 (the challenge engine): PR #97 on branch `feature/kitchen-challenges`, stacked on `feature/kitchen`
     (the owner asked to go on before the iPad test). New file `82-kitchen-challenges.js`: 14 puzzle makers `KC_MAKERS[id] = {name, lvls,
     make(r, lvl), ok(pz, lvl)}` and `kcMake(id, lvl, r)`; a puzzle is plain data (`shown`, `say`, `hint`, `choices`/`answer`…).
-    The bowl uses `count`, the plate `order` (🌟) and `pattern` (🧠, now 6 kinds). No save change. Next: section 4, 🥞 Pancakes.
+    The bowl uses `count`, the plate `order` (🌟) and `pattern` (🧠, now 6 kinds). No save change.
+  - The owner tried the Kitchen on the iPad with the children (2026-11-28): it went well, so section 4 started.
+  - ✅ v1.93 🥞 Pancake Stack, section 4's first recipe: branch `feature/kitchen-pancakes`, stacked on `feature/kitchen-challenges`.
+    New file `83-kitchen-pancakes.js`: stations `crack scoop pour stir flip tops`, pancake toppings added to `KC_TOPS`
+    (`blueberry strawberry chip banana`, saved inside dishes), `KC_DISH_ART.pancakes` (a dish recipe can have its own picture;
+    the book uses each recipe's `sample`). `kcMake(id, lvl, r, o)` takes a recipe's own things (flour, eggs, rows). 🍳 Flip runs
+    requestAnimationFrame only while it is on screen and stops for ⏸️ (`NAV_HOLD`). No save change.
+    Next: 🥪 Sandwich Shop (spread, stack in order, cut shapes, serve).
 - **🎁 The children have the app (2026-11-26).** Their first requests are **Phase 16** (`PLAN.md`). Two PRs:
   - ✅ v1.82 💜 Content Pack 6: built, PR open (branch `feature/pack6`, from `main`). New file `74-pack6.js`: 6 coloring pages
     (axolotl, whale shark, dino pup, jellyfish, sea turtle, star pony), the purple Axolotl Plush and the Dino Pup Plush, purple pop-its +

@@ -240,7 +240,9 @@ const GIFT_TIMELINE=[
   {v:'1.91',d:'2026-12-11',i:'🍳',n:'The Kitchen',why:'A room to cook in, with a recipe book full of things to make',
     news:['🍳 A new room: the Kitchen, next to your room (the Backyard is through it now)','🥗 Make a Rainbow Fruit Salad: wash, peel, chop, count and decorate','🫧 The sink is a washing toy, and every dish you make goes in 🍽️ My Dishes']},
   {v:'1.92',d:'2026-12-12',i:'🧩',n:'Kitchen puzzles',why:'The Kitchen learned lots of new puzzles for the recipes still to come',
-    news:['🧩 The Kitchen can now make counting, measuring, clock, money and word puzzles','🔁 The Fruit Salad on 🧠 Hard has new patterns to finish']}
+    news:['🧩 The Kitchen can now make counting, measuring, clock, money and word puzzles','🔁 The Fruit Salad on 🧠 Hard has new patterns to finish']},
+  {v:'1.93',d:'2026-12-13',i:'🥞',n:'Pancake Stack',why:'The second recipe in the Kitchen: crack, scoop, stir and flip!',
+    news:['🥞 New recipe: Pancake Stack! Crack eggs, scoop flour, stir and flip','🍳 Flip each pancake when the smiley is on the star','🫐 Count the toppings, then put your stack in your room']}
 ];
 
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];

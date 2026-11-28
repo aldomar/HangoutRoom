@@ -9,6 +9,8 @@
    KC_TOPS: the toppings for ✨ Decorate (ids saved inside dishes too).
    kcDishG(d): a plated dish {id, r, lv, f[], c[], rim[], at} drawn as a bowl standing on y = 0 (x -80..80): the 🍽️ Dish
      Book, the end box and the room's `dish` decoration all use it, so a dish is a few ids and numbers, never a picture.
+     A recipe with its own picture puts a drawing in KC_DISH_ART[recipe id] (the 🥞 stack since v1.93, section 83), in the same box.
+     A recipe's `sample` dish is its picture in the recipe book.
    ===================================================================== */
 const KC_RECIPES=[
   {id:'fruit',icon:'🥗',name:'Rainbow Fruit Salad',say:'Rainbow Fruit Salad',
@@ -16,7 +18,12 @@ const KC_RECIPES=[
     facts:['Bananas grow in big bunches called hands!','Strawberries wear their seeds on the outside.','Kiwis are fuzzy outside and green inside.',
       'Blueberries are blue all the way through their skin.','A rainbow salad has every color: red, orange, yellow, green, blue and purple!',
       'Washing fruit gets rid of dirt you cannot even see.']},
-  {id:'pancakes',icon:'🥞',name:'Pancake Stack',soon:1},
+  {id:'pancakes',icon:'🥞',name:'Pancake Stack',say:'Pancake Stack', // v1.93, stations in section 83
+    steps:{easy:['crack','scoop','flip','tops'],medium:['crack','scoop','stir','flip','tops'],hard:['crack','scoop','pour','stir','flip','tops']},
+    sample:{id:'x',r:'pancakes',f:['pancake','pancake','pancake'],c:[{k:'blueberry',x:-26,y:-3},{k:'blueberry',x:24,y:2},{k:'strawberry',x:0,y:5}],rim:[]},
+    facts:['Bubbles on top of a pancake mean it is ready to flip!','Eggs help hold the pancake batter together.',
+      'Stirring gets the lumps out of the batter.','A flat pan for pancakes is called a griddle.',
+      'Two half cups make one whole cup.','People have been making pancakes for thousands of years!']},
   {id:'sandwich',icon:'🥪',name:'Sandwich Shop',soon:1},
   {id:'pizza',icon:'🍕',name:'Pizza Party',soon:1},
   {id:'soup',icon:'🍲',name:'Garden Veggie Soup',soon:1},
@@ -98,7 +105,9 @@ function kcBowlBack(){return `<ellipse cx="0" cy="-70" rx="78" ry="20" fill="#e9
 function kcBowlFront(){return `<path d="M-78 -70 Q-74 -10 -36 -4 L-30 0 H30 L36 -4 Q74 -10 78 -70 Q40 -50 0 -50 Q-40 -50 -78 -70Z" fill="#a97cff" ${kcL(4)}/>`
   +`<path d="M-62 -52 Q-56 -26 -34 -18" stroke="#fff" stroke-width="6" opacity=".35" fill="none" stroke-linecap="round"/>`
   +[-40,0,40].map(x=>`<path d="${heartPath(x,-32,6)}" fill="#ffd1ea"/>`).join('');}
+const KC_DISH_ART={}; // recipe id -> d => its dish drawing (standing on y = 0, inside -96 -132 192 140)
 function kcDishG(d){
+  if(d&&typeof d==='object'&&KC_DISH_ART[d.r]) return KC_DISH_ART[d.r](d);
   d=d&&typeof d==='object'?d:{id:'x',f:['strawberry','banana','kiwi','blueberry','orange','plum'],c:[],rim:[]};
   const f=(Array.isArray(d.f)?d.f:[]).filter(k=>KC_FOOD[k]).slice(0,18), pile=kcPile(d.id||'x',f.length);
   return kcBowlBack()+f.map((k,i)=>kcFood(k,pile[i].x,pile[i].y,0.62)).join('')+kcBowlFront()
