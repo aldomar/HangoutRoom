@@ -45,7 +45,7 @@ _Last updated: 2026-11-28_
     `stats.dishGifts` (defaults in `normalize()`, no new save version). Next: v1.98 recipe variants.
   - The owner tested v1.97 ("testing looks good") and agreed the v1.98 plan: the 24 variants as listed in `PLAN.md`, 🧸 Little rooms
     unlock at 1 / 2 / 3 stars (others 3 / 6 / 9), a picker after the card, and 🧊 Chef's Choice may roll one.
-  - ✅ v1.98 🫐 recipe variants: branch `feature/kitchen-variants`, stacked on `feature/kitchen-together`. New files `92-kitchen-variants.js`
+  - ✅ v1.98 🫐 recipe variants: PR #103 on branch `feature/kitchen-variants`, stacked on `feature/kitchen-together`. New files `92-kitchen-variants.js`
     and `93-kitchen-variants-art.js`. `kcStart(rid, lvl, order, twist, v)`; `KC.run.v`/`vw`; `kcWant` merges the variant's wants first.
     Save: a dish's `v`, `kitchen.vars` (defaults in `normalize()`, no new save version). Section 5 is done. Next: v1.99 section 6 polish
     (narration, sounds, Reduce Motion from the iPad's setting, a check of every station, playtest fixes) + the 🧤 Oven Mitts.
