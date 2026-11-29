@@ -7648,6 +7648,11 @@ let ok=0,bad=0; function check(name,cond,extra){if(cond){ok++;console.log('  ok 
     const ovenRid=await ev(`KC_RECIPES.find(r=>!r.soon&&r.steps.easy.includes('oven')).id`), noOven=await ev(`KC_RECIPES.find(r=>!r.soon&&!r.steps.easy.includes('oven')).id`);
     await ev(`closeModal();KC_TEST_SEED='mitts1';kcStart('${ovenRid}','easy')`); await sleep(300); await playAll();
     check(`…wearing them for a recipe with an oven (${ovenRid}) adds "Safe hands!" to the end box`, await ev(`endBoxOpen()&&!!document.querySelector('#modal .kc-mitts')`));
+    { const c=await ev(`(()=>{const e=document.querySelector('#modal .kc-mitts');if(!e)return null;const rgb=s=>s.match(/[\\d.]+/g).slice(0,3).map(Number);
+        const lum=a=>{const v=a.map(x=>{x/=255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4);});return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2];};
+        let b=e,bg='rgba(0, 0, 0, 0)';while(b&&/rgba\\(0, 0, 0, 0\\)|transparent/.test(bg)){bg=getComputedStyle(b).backgroundColor;b=b.parentElement;}
+        const a=lum(rgb(getComputedStyle(e).color)),z=lum(rgb(bg));return Math.round((Math.max(a,z)+0.05)/(Math.min(a,z)+0.05)*10)/10;})()`);
+      check('…and its line is easy to read (contrast 4.5 or more against the box)', c>=4.5, c); }
     await ev(`closeModal();KC_TEST_SEED='mitts2';kcStart('${noOven}','easy')`); await sleep(300); await playAll();
     check(`…but not for a recipe with no oven (${noOven})`, await ev(`endBoxOpen()&&!document.querySelector('#modal .kc-mitts')`));
     await ev(`closeModal();kcStop();P().look.arms='';save()`);
