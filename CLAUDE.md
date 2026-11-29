@@ -377,6 +377,10 @@ rule by hand.
       never rename them.** A new variant needs a `KC_VAR_ART` drawing and must pass the smoke test's play-through.
   93. `93-kitchen-variants-art.js` (v1.98) `KC_VES` (berry boat melon glass rainbow mold: `{back(), front()}` for `kcBowlBack(ves)`/
       `kcBowlFront(ves)`) and `KC_VAR_ART[v]` (read first by `kcDishG` when a dish has a `v`; an unknown `v` draws the classic picture).
+  94. `94-kitchen-polish.js` (v1.99) Kitchen polish: the 🧤 `ovenMitts` arms item (`p5Arms`, 🧁 Cafe through `THEME_OF`), `kcMittsHtml(p, R)` (a "Safe hands!"
+      line on the end box of a recipe with an `oven` step while wearing them), `kcVarIntro(R, spoken)` (a variant's first prompt starts with
+      its name, if it stays 20 words). Reduce Motion follows only the device setting (`prefers-reduced-motion` in `app.css`); a new Kitchen
+      animation needs a calm version there. The smoke test checks every station's buttons, text and hints on a tablet and a phone.
   68. `68-undo.js` ↩ Undo (v1.74): `undoArm()` (a copy of the profile just before), `undoShow(u, back)`, `undoDo`, `undoOff`, `undoLeave`
       (called by `show()`), `#undoBar`. Hooked into `tryBuy`, `buyConsumable` (08) and `sendGift` (32). **A new shop must buy through
       `tryBuy`/`buyConsumable`** so it gets Undo; a new way to spend or give coins outside them should call `undoArm`/`undoShow` itself.

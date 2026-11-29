@@ -7626,6 +7626,88 @@ let ok=0,bad=0; function check(name,cond,extra){if(cond){ok++;console.log('  ok 
     check('Gift Story: v1.98 new ways to cook', await ev(`(g=>!!g&&g.news.length>=2)(GIFT_TIMELINE.find(g=>g.v==='1.98'))`));
     await ev(`KC_TEST_SEED=null;closeModal();kcStop();{const o=JSON.parse(window._kcSaved),p=P();setBand(p,o.band);p.coins=o.coins;p.little.lock=o.lock;p.kitchen.stars=o.stars;}LOCK.open='';save();applyEasy();roomNo=1;show('room')`);
   }
+  console.log('Kitchen: ✨ polish + 🧤 Oven Mitts (v1.99)');
+  {
+    await ev(`closeModal();stkPaused=true;window._kcSaved=JSON.stringify({band:P().band,coins:P().coins,lock:P().little.lock,stars:P().kitchen.stars,look:P().look});setBand(P(),'normal');P().little.lock=false;LOCK.open='';KC.duo=null;TG.p2=null;
+      save();applyEasy();goRoom(6);show('kitchen')`); await sleep(200);
+    const step=()=>ev(`KC.run&&!KC.run.done?KC.run.steps[KC.run.i]:''`);
+    const lineOk=t=>!!t&&t.split(/\s+/).length<=20&&!/\p{Extended_Pictographic}/u.test(t);
+    const playAll=async()=>{
+      for(let n=0;n<14;n++){
+        const s=await step(); if(!s) break;
+        if(s==='flip'){await ev('kcNext()');await sleep(200);continue;}
+        const i0=await ev('KC.run.i'); await ev('KC.run.st.auto()');
+        let k=0; while(k++<90&&await ev(`!!KC.run&&!KC.run.done&&KC.run.i===${i0}`)) await sleep(100);
+      }
+      await sleep(400);
+    };
+    // 🧤 the Oven Mitts
+    check('🧤 Oven Mitts are in the Closet under Arm Warmers, 15 coins, 🧁 Cafe theme, with photocard tags', await ev(`(i=>!!i&&i.price===15&&themesOf('arms:ovenMitts',i).includes('cafe')&&CARD_TAGS.cute.includes('arms:ovenMitts'))(CLOSET.arms.items.find(i=>i.id==='ovenMitts'))`));
+    check('…they draw as strict XML on the buddy (and show on the paws)', await ev(`(()=>{const s=mascotSVG(Object.assign({},P().look,{arms:'ovenMitts'}));return !new DOMParser().parseFromString(s,'image/svg+xml').querySelector('parsererror')&&s.includes('#ff7a8a');})()`));
+    await ev(`P().owned.includes('arms:ovenMitts')||P().owned.push('arms:ovenMitts');P().look.arms='ovenMitts';save()`);
+    const ovenRid=await ev(`KC_RECIPES.find(r=>!r.soon&&r.steps.easy.includes('oven')).id`), noOven=await ev(`KC_RECIPES.find(r=>!r.soon&&!r.steps.easy.includes('oven')).id`);
+    await ev(`closeModal();KC_TEST_SEED='mitts1';kcStart('${ovenRid}','easy')`); await sleep(300); await playAll();
+    check(`…wearing them for a recipe with an oven (${ovenRid}) adds "Safe hands!" to the end box`, await ev(`endBoxOpen()&&!!document.querySelector('#modal .kc-mitts')`));
+    await ev(`closeModal();KC_TEST_SEED='mitts2';kcStart('${noOven}','easy')`); await sleep(300); await playAll();
+    check(`…but not for a recipe with no oven (${noOven})`, await ev(`endBoxOpen()&&!document.querySelector('#modal .kc-mitts')`));
+    await ev(`closeModal();kcStop();P().look.arms='';save()`);
+    await ev(`KC_TEST_SEED='mitts3';kcStart('${ovenRid}','easy')`); await sleep(300); await playAll();
+    check('…and not without the mitts on', await ev(`endBoxOpen()&&!document.querySelector('#modal .kc-mitts')`));
+    await ev(`closeModal();kcStop()`);
+    // 🗣️ a new way says its name first
+    await ev(`KC_TEST_SEED='intro1';kcStart('pancakes','easy',null,null,'pcBlue')`); await sleep(300);
+    { const l=await ev('KC.line'); check('🗣️ a new way says its name before the first prompt ("Blueberry pancakes! …", 20 words at most)', /^Blueberry pancakes! /.test(l)&&lineOk(l), l); }
+    await ev('KC.run.st.auto()'); { let k=0; while(k++<60&&await ev('KC.run.i===0')) await sleep(100); } await sleep(200);
+    { const l=await ev('KC.line'); check('…only once (the next prompt is plain)', !!l&&!/^Blueberry/.test(l), l); }
+    await ev(`kcStop();KC_TEST_SEED='intro2';kcStart('pancakes','easy')`); await sleep(300);
+    { const l=await ev('KC.line'); check('…and the classic recipe starts as before', !!l&&!/pancakes!/i.test(l.split(' ').slice(0,2).join(' ')), l); }
+    check('…a line that would pass 20 words stays as it was', await ev(`(()=>{const R={v:'pcBlue'},long=Array(19).fill('word').join(' ');return kcVarIntro(R,long)===long&&R.vSaid===true;})()`));
+    await ev('kcStop()');
+    // 🐢 Reduce Motion follows the iPad
+    await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]}); await sleep(150);
+    { const r=await ev(`(()=>{const d=document.createElement('div');d.innerHTML='<i class="kc-ti kc-no"></i><i class="kc-slot kc-pulse"></i><svg><rect class="kc-strip"/><rect class="pc-carton"/><rect class="kc-flip kc-turning"/><rect class="kc-bubble"/></svg>';document.body.appendChild(d);
+        const cs=s=>getComputedStyle(d.querySelector(s));const o={shake:cs('.kc-no').animationName,pulse:cs('.kc-pulse').animationName,strip:parseFloat(cs('.kc-strip').transitionDuration),carton:parseFloat(cs('.pc-carton').transitionDuration),turn:parseFloat(cs('.kc-turning').animationDuration),bub:parseFloat(cs('.kc-bubble').animationDuration)};d.remove();return o;})()`);
+      check('🐢 with the iPad\'s Reduce Motion on, the Kitchen\'s shakes stop and its turns, lifts and bubbles are quick', r.shake==='none'&&r.pulse==='none'&&r.strip<=0.1&&r.carton<=0.1&&r.turn<=0.05&&r.bub<=0.05, r); }
+    await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]}); await sleep(100);
+    { const r=await ev(`(()=>{const d=document.createElement('div');d.innerHTML='<i class="kc-ti kc-no"></i>';document.body.appendChild(d);const n=getComputedStyle(d.firstChild).animationName;d.remove();return n;})()`);
+      check('…and they still move with it off', r==='kc-no', r); }
+    // ♿ every station: buttons 48 px with a name, on screen; text 14 px+; every hint 20 words, no emoji
+    {
+      const probe=()=>ev(`(()=>{const out=[];const W=innerWidth;
+        document.querySelectorAll('#kcTools button,#kcTools [role=button],#kcStage button,#kcHint,#kcBack').forEach(b=>{const r=b.getBoundingClientRect();if(!r.width)return;
+          const nm=(b.getAttribute('aria-label')||b.textContent||'').trim();
+          if(r.width<48||r.height<48) out.push('small '+(b.id||b.className)+' '+Math.round(r.width)+'x'+Math.round(r.height)+' '+nm.slice(0,20));
+          if(!nm) out.push('noname '+(b.id||b.className));
+          if(r.right>W+1||r.left<-1) out.push('offscreen '+(b.id||b.className)+' '+nm.slice(0,20));});
+        document.querySelectorAll('#kcTools *,#kcSay').forEach(e=>{if(e.children.length&&e.id!=='kcSay')return;const t=(e.textContent||'').trim();if(!t||e.closest('svg'))return;const fs=parseFloat(getComputedStyle(e).fontSize);if(fs<14)out.push('tiny '+fs+' '+t.slice(0,20));});
+        document.querySelectorAll('#kcStage svg text').forEach(e=>{const t=(e.textContent||'').trim();if(!t)return;const h=e.getBoundingClientRect().height;if(h&&h<13)out.push('svgtiny '+Math.round(h)+' '+t.slice(0,20));});
+        return out;})()`);
+      const hints=()=>ev('(()=>{const o=[];const t0=window.tell;window.tell=x=>o.push(String(x));try{KC.run.st.hint&&KC.run.st.hint();}catch(e){o.push("ERR "+e.message);}window.tell=t0;return o;})()');
+      const bad=[], seen=new Set(); const LV=['easy','medium','hard'];
+      const rids=await ev('KC_RECIPES.filter(r=>!r.soon).map(r=>r.id)');
+      for(const [w,h,m,sh] of [[1180,820,false,0],[390,844,true,1]]){
+        await send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:m}); await sleep(250);
+        for(let i=0;i<rids.length;i++){ const L=LV[(i+sh)%3];
+          await ev(`closeModal();KC_TEST_SEED='a11y-${rids[i]}-${L}';kcStart('${rids[i]}','${L}')`); await sleep(300);
+          for(let n=0;n<14;n++){
+            const s=await step(); if(!s) break; seen.add(s);
+            const hs=await hints(); if(!hs.length) bad.push(`${w} ${rids[i]}/${L} ${s}: no hint`); hs.forEach(t=>{if(!lineOk(t)||/^ERR/.test(t))bad.push(`${w} ${rids[i]}/${L} ${s} hint: ${t}`);});
+            (await probe()).forEach(x=>bad.push(`${w} ${rids[i]}/${L} ${s}: ${x}`));
+            if(s==='flip'){await ev('kcNext()');await sleep(200);continue;}
+            const i0=await ev('KC.run.i'); await ev('KC.run.st.auto()');
+            let k=0; while(k++<90&&await ev(`!!KC.run&&!KC.run.done&&KC.run.i===${i0}`)) await sleep(100);
+          }
+          await sleep(300); await ev('closeModal();kcStop()');
+        }
+      }
+      await send('Emulation.setDeviceMetricsOverride',{width:1180,height:820,deviceScaleFactor:1,mobile:false}); await sleep(200);
+      const all=await ev('Object.keys(KC_STATIONS).filter(k=>!["secret","guess"].includes(k))');
+      check(`♿ every station on a tablet and a phone (${seen.size} kinds): 48 px buttons with names, on screen, 14 px text, and a short hint with no emoji`, bad.length===0, bad.slice(0,8));
+      check('…the play-through above reached every station', all.every(k=>seen.has(k)), all.filter(k=>!seen.has(k)));
+    }
+    check('Gift Story: v1.99 Oven Mitts', await ev(`(g=>!!g&&g.news.length>=2)(GIFT_TIMELINE.find(g=>g.v==='1.99'))`));
+    await ev(`KC_TEST_SEED=null;closeModal();kcStop();{const o=JSON.parse(window._kcSaved),p=P();setBand(p,o.band);p.coins=o.coins;p.little.lock=o.lock;p.kitchen.stars=o.stars;p.look=o.look;}LOCK.open='';save();applyEasy();roomNo=1;show('room')`);
+  }
   console.log(`\n${ok} passed, ${bad} failed`);
   console.log(errors.length?'CONSOLE ERRORS:\n'+errors.join('\n'):'No console errors');
   ws.close(); ch.kill(); setTimeout(()=>{try{fs.rmSync(prof,{recursive:true,force:true});}catch(e){} process.exit(bad||errors.length?1:0);},800);
