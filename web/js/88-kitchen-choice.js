@@ -55,9 +55,11 @@ function kcChoiceMake(p){
   KC.rolls=(KC.rolls||0)+1;
   const r=brRand(window.KC_TEST_SEED?`${KC_TEST_SEED}:choice:${KC.rolls}`:`choice:${Date.now()}:${Math.random()}`);
   const last=KC.choice&&KC.choice.rid, list=KC_RECIPES.filter(x=>!x.soon&&x.id!==last);
-  return {rid:kcPick(r,list).id,lvl:kcChoiceLvl(p,r),twist:kcPick(r,kcTwistsFor(p))};
+  const c={rid:kcPick(r,list).id,lvl:kcChoiceLvl(p,r),twist:kcPick(r,kcTwistsFor(p))};
+  c.v=kcVarRoll(p,c.rid,brRand((window.KC_TEST_SEED||Date.now())+':var:'+KC.rolls)); // 🍽️ sometimes one of her variants (section 92)
+  return c;
 }
-const kcChoiceLine=c=>`Chef's choice! ${kcCap(kcRecipe(c.rid).say)} on ${KC_LV_NAME[c.lvl]}. ${KC_TWISTS[c.twist].say} Tap cook it!`;
+const kcChoiceLine=c=>`Chef's choice! ${kcCap(kcVarSay(c.rid,c.v))} on ${KC_LV_NAME[c.lvl]}. ${KC_TWISTS[c.twist].say} Tap cook it!`;
 
 /* ---------- the fridge view ---------- */
 function kcChoiceOpen(){KC.view='choice';KC.choice=null;show('kitchen');}
@@ -65,10 +67,10 @@ function kcChoiceView(roll){
   const p=P(); if(!p) return; kcStop(); KC.run=null;
   if(roll||!KC.choice) KC.choice=kcChoiceMake(p);
   kcViews('choice');
-  const c=KC.choice, r=kcRecipe(c.rid), T=KC_TWISTS[c.twist];
+  const c=KC.choice, r=kcRecipe(c.rid), V=kcVarGet(c.rid,c.v), T=KC_TWISTS[c.twist];
   $('#kcBook').innerHTML=`<div class="kc-fridge">`
-    +`<div class="kc-ocard kc-ccard"><b class="kc-oname">${r.icon} ${esc(r.name)}</b>`
-    +`<svg class="kc-cpic" viewBox="-96 -132 192 140" aria-hidden="true">${kcDishG(r.sample||null)}</svg>`
+    +`<div class="kc-ocard kc-ccard"><b class="kc-oname">${V?V.icon:r.icon} ${esc(V?V.name:r.name)}</b>`
+    +`<svg class="kc-cpic" viewBox="-96 -132 192 140" aria-hidden="true">${kcDishG(V?kcVarSample(V):r.sample||null)}</svg>`
     +`<span class="kc-olv">${KC_LV_ICON[c.lvl]} ${KC_LV_NAME[c.lvl]}</span></div>`
     +`<div class="kc-twist"><span class="kc-tw-i" aria-hidden="true">${T.icon}</span><b>${esc(T.name)}</b><p>${esc(T.line)}</p></div></div>`
     +`<div class="kc-obtns"><button class="btn pink kc-cook" id="kcChCook" aria-label="Cook it">▶ <span class="tn">Cook it!</span></button>`
@@ -77,7 +79,7 @@ function kcChoiceView(roll){
 }
 $('#kcBook').addEventListener('click',e=>{
   if(KC.view!=='choice') return;
-  if(e.target.closest('#kcChCook')){const c=KC.choice;if(!c)return;SFX.click();kcStart(c.rid,c.lvl,null,c.twist);return;}
+  if(e.target.closest('#kcChCook')){const c=KC.choice;if(!c)return;SFX.click();kcStart(c.rid,c.lvl,null,c.twist,c.v);return;}
   if(e.target.closest('#kcChRoll')){SFX.pop();kcChoiceView(true);}
 });
 

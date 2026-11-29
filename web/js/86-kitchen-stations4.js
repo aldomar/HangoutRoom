@@ -109,7 +109,7 @@ KC_STATIONS.icecream={start(ctx){
     const all=pre.concat(inB), pile=kcPile('ice:'+(ctx.run?ctx.run.seed:'x'),Math.max(1,all.length));
     const svg=kcSvgIn(ctx,KC_ICE.map((k,i)=>`<g data-tub="${k}" class="pc-spot" transform="translate(${130+i*180} 110)"><path d="M-62 -40 H62 L52 50 H-52Z" fill="#fff6e8" ${kcL(4)}/>`
         +`<ellipse cy="-40" rx="62" ry="16" fill="${KC_ICE_C[i]}" ${kcL(3)}/>${kcFood(k,0,-46,1.6)}</g>`).join('')
-      +`<g transform="translate(400 478) scale(2.3)">${kcBowlBack()}`+all.map((k,i)=>kcFood(k,pile[i].x,pile[i].y,0.7,i>=pre.length?` data-bi="${i-pre.length}"`:'')).join('')+kcBowlFront()+`</g>`,[30,20,740,470]);
+      +`<g transform="translate(400 478) scale(2.3)">${kcBowlBack(kcVes(ctx))}`+all.map((k,i)=>kcFood(k,pile[i].x,pile[i].y,0.7,i>=pre.length?` data-bi="${i-pre.length}"`:'')).join('')+kcBowlFront(kcVes(ctx))+`</g>`,[30,20,740,470]);
     kcPointer(svg,{down:(pt,e)=>{const t=e.target.closest&&e.target.closest('[data-tub],[data-bi]');if(!t)return;ctx.touch();
       if(t.dataset.tub)add(t.dataset.tub);else take(+t.dataset.bi);}});
     tools();
@@ -146,25 +146,25 @@ const KC_CUT_CELLS=[];for(let rw=0;rw<3;rw++)for(let c=0;c<7;c++)KC_CUT_CELLS.pu
 KC_STATIONS.cutters={start(ctx){
   const r=ctx.rnd, L=ctx.lvl, R=ctx.run||{};
   const pz=R.cookiePz||(R.cookiePz=kcMake('tops',L,r,L==='hard'?{things:KC_COOKIE_THING,rows:1}:{things:KC_COOKIE_THING}));
-  const W=kcWant(ctx), N=pz.n, cut=[]; let shape=W.shape||'star', alive=true, fixed=false; // 🛎️ an order's shape (section 87)
+  const W=kcWant(ctx), N=pz.n, cut=[], SH=W.shapes||Object.keys(KC_COOKIES); let shape=W.shape||'star', alive=true, fixed=false; // 🛎️ an order's shape (section 87); shapes: a 🍽️ variant's cutters (92)
   function draw(){
     const svg=kcSvgIn(ctx,`<rect x="100" y="90" width="600" height="320" rx="30" fill="#e8b26a" ${kcL(5)}/>`
       +KC_CUT_CELLS.map((c,i)=>{const k=cut.find(x=>x.i===i);return k?`<g opacity=".95">${kcCookie(k.s,c.x,c.y,1.05)}</g>`:'';}).join(''),[90,80,620,340]);
     kcPointer(svg,{down:pt=>{ctx.touch();stamp(pt);}});
-    ctx.tools.innerHTML=`<div class="kc-tops">`+Object.keys(KC_COOKIES).map(k=>`<button class="btn ghost kc-topbtn${k===shape?' on':''}" data-cut="${k}" aria-label="${KC_COOKIES[k].name} cutter">${KC_COOKIES[k].icon}</button>`).join('')+`</div>`
+    ctx.tools.innerHTML=`<div class="kc-tops">`+SH.map(k=>`<button class="btn ghost kc-topbtn${k===shape?' on':''}" data-cut="${k}" aria-label="${kcCookieName(k)} cutter">${KC_COOKIES[k]?KC_COOKIES[k].icon:`<svg viewBox="-32 -32 64 64" width="34" height="34" aria-hidden="true">${kcCookie(k,0,0,0.95)}</svg>`}</button>`).join('')+`</div>`
       +pcCount('🍪',cut.length,N);
     ctx.tools.querySelectorAll('[data-cut]').forEach(b=>b.onclick=()=>{shape=b.dataset.cut;SFX.click();draw();});
   }
   function stamp(pt){
     if(fixed) return;
     if(pt.x<100||pt.x>700||pt.y<90||pt.y>410) return;
-    if(W.shape&&shape!==W.shape){if(!ctx.help()){ctx.miss(`The order says ${KC_COOKIES[W.shape].name} cookies!`);kcPulse(ctx.tools.querySelector(`[data-cut="${W.shape}"]`));return;}shape=W.shape;}
+    if(W.shape&&shape!==W.shape){if(!ctx.help()){ctx.miss(`${W.shapes?'Use the':'The order says'} ${kcCookieName(W.shape)} ${W.shapes?'cutter':'cookies'}!`);kcPulse(ctx.tools.querySelector(`[data-cut="${W.shape}"]`));return;}shape=W.shape;}
     const free=KC_CUT_CELLS.map((c,i)=>({c,i})).filter(o=>!cut.some(x=>x.i===o.i)); if(!free.length) return;
     const best=free.reduce((a,b)=>Math.hypot(b.c.x-pt.x,b.c.y-pt.y)<Math.hypot(a.c.x-pt.x,a.c.y-pt.y)?b:a);
     cut.push({i:best.i,s:shape}); noise(0.08,0.08,700,300); tone(300,0.06,'triangle',0.08,200); vibrate(10); draw();
     if(cut.length>=N){fixed=true;const sh=cut.map(x=>x.s);R.cookies=sh;ctx.dish.f.push(...sh.slice(0,7));ctx.done();}
   }
-  if(W.shape) ctx.say(`${KC_COOKIES[W.shape].icon} Cut out ${N} ${KC_COOKIES[W.shape].name} cookies!`,`Cut out ${N} ${KC_COOKIES[W.shape].name} cookies. Tap the dough.`);
+  if(W.shape) ctx.say(`${KC_COOKIES[W.shape]?KC_COOKIES[W.shape].icon:'🍪'} Cut out ${N} ${kcCookieName(W.shape)} cookies!`,`Cut out ${N} ${kcCookieName(W.shape)} cookies. Tap the dough.`);
   else ctx.say(`⭐ Cut out ${N} cookies! Pick a shape, then tap the dough.`,`Cut out ${N} cookies. Pick a cutter shape, then tap the dough.`);
   draw();
   return {n:N,stop(){alive=false;},auto(){if(W.shape)shape=W.shape;while(!fixed){const c=KC_CUT_CELLS.find((x,i)=>!cut.some(k=>k.i===i));stamp(c);}},hint(){kcPulse(ctx.stage.querySelector('svg'));tell(`Tap the dough ${N-cut.length} more times.`);}};

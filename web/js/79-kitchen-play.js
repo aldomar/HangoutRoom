@@ -28,7 +28,8 @@ let KC={view:'book',run:null,line:'',lineN:0,tok:0,idle:0,sink:null,order:null,s
 const kcLvl=p=>lockOn()?'easy':p.kitchen.level; // Easy mode opens on Easy (renderKitchen) but can switch, like the Brain Games
 const kcStars=(p,r,l)=>((p.kitchen.stars[r]||{})[l])||0;
 // 🛎️ What a customer's order asks for ({top}, {fruit}, {fill}, {veg}, {shape}, {ice}, {candles}; section 87), or {}.
-const kcWant=ctx=>ctx&&ctx.run&&ctx.run.order&&ctx.run.order.want||{};
+// Since v1.98 a 🍽️ recipe variant's own wants come first (KC.run.vw, section 92: + {pool}, {things}, {shapes}, {cake}, {layers}).
+const kcWant=ctx=>{const R=ctx&&ctx.run;return R?Object.assign({},R.vw||{},R.order&&R.order.want||{}):{};};
 function kcOpen(view){KC.view=view==='sink'?'sink':'book';KC.duo=null;show('kitchen');}
 function renderKitchen(){
   const p=P(); if(!p) return;
@@ -44,7 +45,7 @@ function kcViews(v){
   const o=v==='play'&&KC.run?KC.run.order:v==='order'?KC.order:null; // 🛎️ an order goes back to its window, the 📅 Special to the book
   const tw=v==='play'&&KC.run&&KC.run.twist; // 🧊 a Chef's Choice recipe goes back to the fridge
   backBtn('#kcBack',v==='play'?(tw?'fridge':o&&!o.special?'order':'recipes'):v==='dishes'||(v==='order'&&o&&o.special)?'recipes':'room');
-  $('#kcTitle').textContent=v==='dishes'?'🍽️ My Dishes':v==='sink'?'🫧 Sink':v==='play'&&KC.run?`${KC.run.r.icon} ${KC.run.r.name}`
+  $('#kcTitle').textContent=v==='dishes'?'🍽️ My Dishes':v==='sink'?'🫧 Sink':v==='play'&&KC.run?`${kcRunIcon(KC.run)} ${kcRunName(KC.run)}`
     :v==='order'?(o&&o.special?"📅 Today's Special":'🛎️ Orders'):v==='choice'?"🧊 Chef's Choice":v==='messy'?'🎨 Messy Kitchen':'📖 Recipes';
 }
 // Everything a station or the sink left running stops here (leaving the screen, a new step, Back).
@@ -69,7 +70,7 @@ function kcBook(){
         +`<span class="kc-no">${i+1}</span>${i===0&&fresh?'<span class="kc-first">⭐ Start here</span>':''}`
         +(r.soon?`<span class="kc-ri">${r.icon}</span>`:`<svg class="kc-rpic" viewBox="-96 -132 192 140" aria-hidden="true">${kcDishG(r.sample||null)}</svg>`)
         +`<b>${esc(r.name)}</b>`+(r.soon?`<span class="kc-soon">🔜 Soon</span>`
-          :`<span class="kc-st">${[1,2,3].map(n=>`<i class="${st>=n?'on':''}">⭐</i>`).join('')}</span><span class="kc-stamps">${stamps}</span>`)+`</button>`;}).join('')+`</div>`
+          :`<span class="kc-st">${[1,2,3].map(n=>`<i class="${st>=n?'on':''}">⭐</i>`).join('')}</span><span class="kc-stamps">${stamps}</span>`+kcVarStrip(p,r))+`</button>`;}).join('')+`</div>`
     +`<div class="kc-bookbtns"><button class="btn ghost kc-dishbtn" id="kcDishBtn" aria-label="My dishes">🍽️ <span class="tn">My Dishes</span> <b>${p.kitchen.dishes.length}</b></button>${kcDuoBtn()}</div>`;
 }
 $('#kcBook').addEventListener('click',e=>{
@@ -79,15 +80,16 @@ $('#kcBook').addEventListener('click',e=>{
   if(e.target.closest('#kcDishBtn')){SFX.click();kcDishes();return;}
   const b=e.target.closest('[data-rcp]'); if(!b||KC.view!=='book') return; const r=kcRecipe(b.dataset.rcp);
   if(r.soon){SFX.locked();toast(`🔜 ${r.icon} ${r.name} is coming in a future update!`);return;}
-  SFX.click(); kcStart(r.id,kcLvl(p));
+  SFX.click(); if(!kcVarPick(p,r)) kcStart(r.id,kcLvl(p)); // 🍽️ a variant picker once one is unlocked (section 92)
 });
 
 /* ---------- the step runner ---------- */
-function kcStart(rid,lvl,order,twist){ // order: a 🛎️ customer's order (section 87), or none; twist: a 🧊 Chef's Choice twist (section 88)
+function kcStart(rid,lvl,order,twist,v){ // order: a 🛎️ customer's order (section 87), or none; twist: a 🧊 Chef's Choice twist (section 88)
   const p=P(), r=kcRecipe(rid); if(!p||!r||r.soon) return; kcStop();
+  const V=order?null:kcVarGet(rid,v); // v: a 🍽️ recipe variant's id (section 92), never with an order
   const seed=window.KC_TEST_SEED||`${rid}:${lvl}:${Date.now().toString(36)}:${Math.random().toString(36).slice(2,6)}`;
   const steps=twist==='mystery'?['secret'].concat(r.steps[lvl],['guess']):r.steps[lvl]; // 🤫 two extra steps that can't be missed
-  KC.run={r,lvl,seed,rnd:brRand(seed),steps,i:-1,miss:0,sMiss:0,touched:false,done:false,dish:{f:[],c:[],rim:[]},st:null,order:order||null,twist:twist||null,
+  KC.run={r,lvl,seed,rnd:brRand(seed),steps,i:-1,miss:0,sMiss:0,touched:false,done:false,dish:{f:[],c:[],rim:[]},st:null,order:order||null,twist:twist||null,v:V?V.id:null,vw:V?V.want:null,
     duo:!order&&!twist&&KC.duo?{mode:KC.duo.mode,players:KC.duo.players,round:KC.duo.round||0}:null}; // 👯 two players (section 90)
   kcViews('play'); kcClockStart(KC.run); kcNext();
 }
@@ -131,6 +133,7 @@ function kcFinish(){
   const stars=kcStarsFor(R.lvl,R.miss), was=kcStars(p,R.r.id,R.lvl), fresh=Math.max(0,stars-was);
   const S=p.kitchen.stars[R.r.id]=Object.assign({easy:0,medium:0,hard:0},p.kitchen.stars[R.r.id]); S[R.lvl]=Math.max(was,stars);
   const dish={id:uid(),r:R.r.id,lv:R.lvl,f:R.dish.f.slice(0,18),c:R.dish.c.slice(0,16),rim:R.dish.rim.slice(0,KC_RIM_N),at:Date.now()};
+  if(R.v){dish.v=R.v;kcVarCooked(p,R.v);} // 🍽️ the dish remembers its variant (section 92)
   p.kitchen.dishes.push(dish); if(p.kitchen.dishes.length>KC_DISH_MAX) p.kitchen.dishes=p.kitchen.dishes.slice(-KC_DISH_MAX);
   p.stats.cooked=(p.stats.cooked||0)+1;
   let coins=0;
@@ -138,11 +141,11 @@ function kcFinish(){
   else coins=gameEarn('kitchen',KC_REPLAY,'🍳',innerWidth/2,innerHeight/2);
   const sv=R.order?kcServe(p,R,dish):null, O=R.order; // 🛎️ the customer eats (section 87)
   const tw=kcTwistEnd(p,R); // 🧊 the twist's line, ⏱️ time and best (section 88)
-  const prz=kcPrizeHtml(kcPrizeCheck(p)); // 🏆 a prize every 6 stars (section 91)
+  const prz=kcPrizeHtml(kcPrizeCheck(p))+kcVarNewHtml(p,R.r.id,fresh); // 🏆 a prize every 6 stars (section 91), 🔓 a new variant (92)
   save(); SFX.cheer(); checkStickers();
   const fact=R.r.facts[Math.floor(R.rnd()*R.r.facts.length)], easy=p.easy;
-  KC.line=sv?sv.line:`Yum! You made a ${R.r.say}! ${fact}`;
-  endBox({title:`${R.r.icon} Yum! ${esc(R.r.name)}`,
+  KC.line=sv?sv.line:`Yum! You made ${kcRunSay(R)}! ${fact}`;
+  endBox({title:`${kcRunIcon(R)} Yum! ${esc(kcRunName(R))}`,
     body:`<div class="kc-end"><svg viewBox="-96 -132 192 140" aria-hidden="true">${kcDishG(dish)}</svg>`
       +`<div class="kc-endst">${[1,2,3].map(n=>`<i class="${stars>=n?'on':''}">⭐</i>`).join('')}</div>`
       +(sv?sv.html:'')+tw+prz
@@ -150,13 +153,13 @@ function kcFinish(){
       +(easy||sv?'':`<p class="kc-fact">💡 ${esc(fact)}</p>`)+`</div>`,
     back:R.twist||(O&&!O.special)?{to:'room',on:()=>show('room')}:{to:'recipes',on:kcBook},
     mid:[{text:'🍽️ Put it out',on:()=>{kcPutOut(dish);kcBook();}}],
-    go:R.twist?{text:'🎲 Another',on:()=>kcChoiceView(true)}:O&&!O.special?{text:'🛎️ Next order',on:()=>kcOrderView(false)}:{text:'🔁 Again',on:()=>kcStart(R.r.id,R.lvl,O)}});
+    go:R.twist?{text:'🎲 Another',on:()=>kcChoiceView(true)}:O&&!O.special?{text:'🛎️ Next order',on:()=>kcOrderView(false)}:{text:'🔁 Again',on:()=>kcStart(R.r.id,R.lvl,O,null,R.v)}});
   tell(KC.line);
 }
 // 🍽️ A dish becomes a decoration in the room the Kitchen screen was opened from (usually the Kitchen).
 function kcPutOut(d){
   const p=P(); if(!p||!d) return;
-  const it=Object.assign({uid:uid(),type:'dish',dish:{id:d.id,r:d.r,lv:d.lv,f:d.f.slice(),c:d.c.map(t=>Object.assign({},t)),rim:(d.rim||[]).slice(),at:d.at},placed:true},spot('dish'));
+  const it=Object.assign({uid:uid(),type:'dish',dish:{id:d.id,r:d.r,lv:d.lv,f:d.f.slice(),c:d.c.map(t=>Object.assign({},t)),rim:(d.rim||[]).slice(),at:d.at,...(d.v?{v:d.v}:{})},placed:true},spot('dish'));
   curRoom(p).items.push(it); save(); SFX.pop();
   toast(`🍽️ It's in your ${roomInfo(roomNo).name}! Move it in 🛋️ Decorate.`);
 }
@@ -166,14 +169,14 @@ function kcDishes(){
   const p=P(); if(!p) return; kcStop(); kcViews('dishes');
   const L=p.kitchen.dishes.slice().reverse();
   $('#kcDishes').innerHTML=L.length?`<div class="kc-dgrid">`+L.map(d=>{const r=kcRecipe(d.r)||KC_RECIPES[0];
-    return `<button class="kc-dish" data-dish="${d.id}" aria-label="${esc(r.name)}"><svg viewBox="-96 -132 192 140" aria-hidden="true">${kcDishG(d)}</svg>`
-      +`<span class="tn">${r.icon} ${KC_LV_ICON[d.lv]||''}${d.who?' '+kcCust(d.who).icon:''}</span></button>`;}).join('')+`</div>`
+    return `<button class="kc-dish" data-dish="${d.id}" aria-label="${esc(kcDishName(d))}"><svg viewBox="-96 -132 192 140" aria-hidden="true">${kcDishG(d)}</svg>`
+      +`<span class="tn">${kcDishIcon(d)} ${KC_LV_ICON[d.lv]||''}${d.who?' '+kcCust(d.who).icon:''}</span></button>`;}).join('')+`</div>`
     :`<div class="empty">No dishes yet! Make a recipe and it shows up here 🥗</div>`;
 }
 $('#kcDishes').addEventListener('click',e=>{
   const b=e.target.closest('[data-dish]'), p=P(); if(!b||!p) return;
   const d=p.kitchen.dishes.find(x=>x.id===b.dataset.dish); if(!d) return; const r=kcRecipe(d.r)||KC_RECIPES[0]; SFX.click();
-  modal(`${r.icon} ${esc(r.name)}`,`<div class="kc-end"><svg viewBox="-96 -132 192 140" aria-hidden="true">${kcDishG(d)}</svg></div>`,
+  modal(`${kcDishIcon(d)} ${esc(kcDishName(d))}`,`<div class="kc-end"><svg viewBox="-96 -132 192 140" aria-hidden="true">${kcDishG(d)}</svg></div>`,
     [{text:'🍽️ Put it out',cls:'pink',on:()=>kcPutOut(d)}].concat(others(p).length&&!lockOn()?[{text:'🎁 Give',cls:'ghost',keep:1,on:()=>kcDishGive(d)}]:[],[{text:'✖ Close',cls:'ghost'}])); // 🎁 section 90
 });
 

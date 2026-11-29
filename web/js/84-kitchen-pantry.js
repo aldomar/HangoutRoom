@@ -59,7 +59,10 @@ function kcLayer(id,y,w){ // one layer whose bottom is at y; returns [svg, its h
 const KC_CAKES={vanilla:{name:'vanilla',c:'#fff1c9'},choc:{name:'chocolate',c:'#8a5a3a'},berry:{name:'strawberry',c:'#ffb3cf'},lemon:{name:'lemon',c:'#ffe680'}};
 const KC_COOKIES={star:{name:'star',icon:'⭐'},heart:{name:'heart',icon:'💗'},moon:{name:'moon',icon:'🌙'},circle:{name:'circle',icon:'🟤'}};
 function kcCookie(sh,x,y,k,ice){
-  const s=k||1, fill='#e8b26a', st2=`stroke="#a8692a" stroke-width="${(3/s).toFixed(1)}"`;
+  const s=k||1, gb=sh==='ginger', fill=gb?'#b8743a':'#e8b26a', st2=`stroke="${gb?'#6b3f22':'#a8692a'}" stroke-width="${(3/s).toFixed(1)}"`;
+  if(gb) return `<g transform="translate(${x} ${y}) scale(${s})"><path d="${KC_GINGER}" fill="${fill}" ${st2} stroke-linejoin="round"/>` // 🍪 a gingerbread friend (v1.98, section 92)
+    +`<circle cx="-4.5" cy="-22" r="2.2" fill="#3a2a3f"/><circle cx="4.5" cy="-22" r="2.2" fill="#3a2a3f"/><path d="M-4.5 -16 Q0 -12.5 4.5 -16" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
+    +(ice?`<circle cy="2" r="3" fill="${ice}"/><circle cy="11" r="3" fill="${ice}"/>`:`<circle cy="2" r="2.5" fill="#fff"/><circle cy="11" r="2.5" fill="#fff"/>`)+`</g>`;
   const d=sh==='star'?`<path d="${starPath(0,0,30,14)}" fill="${fill}" ${st2} stroke-linejoin="round"/>`
     :sh==='heart'?`<path d="${heartPath(0,4,22)}" fill="${fill}" ${st2}/>`
     :sh==='moon'?`<path d="M8 -26 A27 27 0 1 0 8 26 A20 20 0 1 1 8 -26Z" fill="${fill}" ${st2}/>`

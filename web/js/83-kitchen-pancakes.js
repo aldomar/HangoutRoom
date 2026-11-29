@@ -357,7 +357,7 @@ KC_STATIONS.tops={start(ctx){
   const r=ctx.rnd, L=ctx.lvl, pizza=kcRid(ctx)==='pizza'; // 🍕 since v1.94: pizza toppings (🧠 Hard: a half and a quarter, section 86)
   const W=kcWant(ctx), wt=(list)=>W.top?list.filter(t=>PC_TOP_OF[t[0]]===W.top):[]; // 🛎️ an order's topping (section 87)
   if(pizza&&L==='hard'){const f=wt(KC_PIZZA_THINGS);return kcFracTops(ctx,kcMake('tops','hard',r,f.length?{first:f[0][0]}:undefined));}
-  const own=pizza?wt(KC_PIZZA_TOP_THINGS):wt(KC_TOP_THINGS);
+  const own=W.things||(pizza?wt(KC_PIZZA_TOP_THINGS):wt(KC_TOP_THINGS)); // things: a 🍽️ variant's own topping (section 92)
   const pz=kcMake('tops',L,r,pizza?{things:own.length?own:KC_PIZZA_TOP_THINGS}:own.length?{rows:1,things:own}:{rows:1}), k=PC_TOP_OF[pz.thing]||'blueberry', T=KC_TOPS[k];
   let on=new Set(), alive=true, fixed=false, drag=null;
   const rowsOk=()=>{const per=[0,1,2].map(rw=>[...on].filter(i=>PC_SPOTS[i].rw===rw).length).filter(n=>n>0);return per.length===pz.rows&&per.every(n=>n===pz.cols);};

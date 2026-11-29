@@ -234,6 +234,8 @@ function normalize(p){
      // v1.96 (section 88): ⏱️ Speed Round bests, {recipeId:{easy,medium,hard}} in ms (0 = none yet)
      // v1.97 (section 91): 🏆 the star prizes given (keys of KC_PRIZES)
      prizes:Array.isArray(k.prizes)?[...new Set(k.prizes.filter(x=>typeof x==='string'))]:[],
+     // v1.98 (section 92): 🍽️ the recipe variants she has made (KC_VAR_IDS)
+     vars:Array.isArray(k.vars)?[...new Set(k.vars.filter(x=>typeof x==='string'))]:[],
      fast:(()=>{const f=o(k.fast),out={};Object.keys(f).forEach(r=>{const x=o(f[r]);out[r]={};L.forEach(l=>{out[r][l]=Math.max(0,Math.floor(Number(x[l])||0));});});return out;})()};}
 }
 DB.profiles.forEach(normalize);
