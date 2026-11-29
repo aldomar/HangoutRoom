@@ -49,7 +49,7 @@ _Last updated: 2026-11-28_
     and `93-kitchen-variants-art.js`. `kcStart(rid, lvl, order, twist, v)`; `KC.run.v`/`vw`; `kcWant` merges the variant's wants first.
     Save: a dish's `v`, `kitchen.vars` (defaults in `normalize()`, no new save version). Section 5 is done. Next: v1.99 section 6 polish
     (narration, sounds, Reduce Motion from the iPad's setting, a check of every station, playtest fixes) + the 🧤 Oven Mitts.
-  - ✅ v1.99 🧤 Oven Mitts + section 6 polish: PR (see below) on branch `feature/kitchen-polish`, stacked on `feature/kitchen-variants`.
+  - ✅ v1.99 🧤 Oven Mitts + section 6 polish: PR #104 on branch `feature/kitchen-polish`, stacked on `feature/kitchen-variants`.
     New file `94-kitchen-polish.js`: the `ovenMitts` arms item (🧁 Cafe through `THEME_OF`, 15 coins), `kcMittsHtml` (the end box, called by `kcFinish`),
     `kcVarIntro` (called by `ctx.say`). The station check (48 px buttons with names, on screen, 14 px text, every hint 20 words with no emoji,
     on 1180 px and 390 px) found nothing and is now a smoke-test section; the last Kitchen animations follow `prefers-reduced-motion`.
