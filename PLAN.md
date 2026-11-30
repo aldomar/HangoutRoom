@@ -1634,9 +1634,13 @@ Sections (one PR each unless noted):
      7 new foods) and `93-kitchen-variants-art.js` (6 bowls, 24 dish pictures). A variant changes the food through `kcWant` (the
      orders' hooks plus `pool`, `things`, `shapes`, `cake`, `layers`), the 🖌️ spread, the bowl and the dish picture.
      Save: a dish's `v`, `kitchen.vars`. **Section 5 is done.**
-6. **Polish (v1.99):** narration pass, sounds, Reduce Motion, an accessibility check of every station, playtest notes turned into fixes.
+6. ✅ **Polish (v1.99):** narration pass, sounds, Reduce Motion, an accessibility check of every station, playtest notes turned into fixes.
    Owner's answers (2026-11-28): Reduce Motion **follows the iPad's setting only** (`prefers-reduced-motion`, no new switch); **no grown-up
    helper character**; and one new style item, 🧤 **Oven Mitts** under Arm Warmers in the Closet.
+   Built (branch `feature/kitchen-polish`, stacked on `feature/kitchen-variants`): new file `94-kitchen-polish.js` (the 🧤 Oven Mitts,
+   🍳 "Safe hands!" on an oven recipe while wearing them, a variant saying its name first). The check of every station on a tablet and a
+   phone (buttons, names, text size, hints) found nothing to fix and is now part of the smoke test; every station already had sounds; the
+   last Kitchen animations got a Reduce Motion version. No save change. **Phase 17 is done.**
 
 ## Ideas backlog (not scheduled)
 - Mascot emotes/dances, outfit save slots ("looks"), room presets, night mode and gifting between rooms are now in Phase 10.

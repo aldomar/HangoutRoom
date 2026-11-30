@@ -107,7 +107,7 @@ function kcNext(){
 function kcCtx(R,tok){
   const live=()=>KC.tok===tok&&KC.run===R;
   return {lvl:R.lvl,rnd:R.rnd,run:R,dish:R.dish,stage:$('#kcStage'),tools:$('#kcTools'),live,
-    say:(shown,spoken)=>{if(!live())return;$('#kcSay').textContent=shown;KC.line=kcDuoSay(R,spoken||spkClean(shown));KC.lineN++;setTimeout(spkCheck,0);},
+    say:(shown,spoken)=>{if(!live())return;$('#kcSay').textContent=shown;KC.line=kcDuoSay(R,kcVarIntro(R,spoken||spkClean(shown)));KC.lineN++;setTimeout(spkCheck,0);},
     touch:()=>{R.touched=true;kcIdle();},
     miss:words=>{if(!live())return 0;R.miss++;R.sMiss++;R.touched=true;SFX.locked();vibrate(15);if(words){toast(words);tell(words);}
       if(R.lvl!=='hard'&&R.st&&R.st.hint) setTimeout(()=>{if(live()&&R.st&&R.st.hint)R.st.hint();},900);
@@ -148,7 +148,7 @@ function kcFinish(){
   endBox({title:`${kcRunIcon(R)} Yum! ${esc(kcRunName(R))}`,
     body:`<div class="kc-end"><svg viewBox="-96 -132 192 140" aria-hidden="true">${kcDishG(dish)}</svg>`
       +`<div class="kc-endst">${[1,2,3].map(n=>`<i class="${stars>=n?'on':''}">⭐</i>`).join('')}</div>`
-      +(sv?sv.html:'')+tw+prz
+      +(sv?sv.html:'')+tw+prz+kcMittsHtml(p,R)
       +(coins+(sv?sv.c:0)?`<div class="kc-coins">+${coins+(sv?sv.c:0)} 🪙${fresh?` · ${fresh} new ⭐`:''}</div>`:'')
       +(easy||sv?'':`<p class="kc-fact">💡 ${esc(fact)}</p>`)+`</div>`,
     back:R.twist||(O&&!O.special)?{to:'room',on:()=>show('room')}:{to:'recipes',on:kcBook},

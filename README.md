@@ -143,6 +143,17 @@ book and the first recipe. The other 7 recipes come in later updates.
   Hard in one recipe).
 - Save data: save version 39 (`room6` for the room, `kitchen` for stars, dishes and coins today). Every older backup still restores.
 
+## 🧤 Oven Mitts + a calmer, clearer Kitchen (version 1.99)
+- **🧤 Oven Mitts** in the Closet, under Arm Warmers: puffy pink quilted mitts with a cream cuff and a little heart, 15 coins
+  (🧁 Cafe theme). Wearing them while cooking a recipe with an oven step (🍕 Pizza, 🍪 Cookies, 🎂 Cake, and 🍲 Soup on Hard)
+  adds "🧤 Safe hands!" to the end box.
+- **🗣️ A new way says its name first:** a recipe variant starts with its name ("Blueberry pancakes! …") when Read to me is on.
+- **🐢 Calmer moves:** when the iPad's Reduce Motion setting is on (Settings → Accessibility → Motion), the Kitchen's last
+  shakes stop and its flips, peels and lids move quickly. There is no new switch in the app.
+- **A check of every Kitchen step** on a tablet and a phone: every button is big enough and has a name, the text is big
+  enough, and every 💡 hint is short and can be read aloud. Nothing needed fixing; the smoke test now checks it every time.
+- No save changes.
+
 ## 🫐 New ways to cook: recipe variants (version 1.98)
 - Every recipe now has **3 new ways to make it** (24 in all). Each one uses different food and looks different on the plate:
 

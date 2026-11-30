@@ -252,7 +252,9 @@ const GIFT_TIMELINE=[
   {v:'1.97',d:'2026-12-17',i:'👯',n:'Cooking Together',why:'Cook with a friend, win prizes for your stars, and share your dishes!',
     news:['👯 Take turns on a recipe, or have a 🏁 cook-off','🏆 A Kitchen prize for every 6 stars','🎁 Give a dish from My Dishes to another room']},
   {v:'1.98',d:'2026-12-18',i:'🫐',n:'New Ways to Cook',why:'Every recipe has 3 new ways to make it, unlocked with stars!',
-    news:['🫐 24 new ways to cook: blueberry pancakes, heart pizza, a milkshake…','⭐ Stars on a recipe unlock its new ways','🍽️ Tap a recipe to pick Classic or a new way']}
+    news:['🫐 24 new ways to cook: blueberry pancakes, heart pizza, a milkshake…','⭐ Stars on a recipe unlock its new ways','🍽️ Tap a recipe to pick Classic or a new way']},
+  {v:'1.99',d:'2026-12-19',i:'🧤',n:'Oven Mitts',why:'Cozy oven mitts for the Closet, and a calmer, clearer Kitchen.',
+    news:['🧤 Oven Mitts in the Closet, under Arm Warmers','🗣️ A new way to cook says its name first','🐢 Calmer moves when the iPad asks for less motion']}
 ];
 
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];

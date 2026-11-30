@@ -1556,6 +1556,9 @@ body.locked #kcTabs [data-lvl]:not([data-lvl="easy"]){display:none!important}
 .kc-card2{min-height:56px;font-size:18px;display:flex;align-items:center;gap:8px;padding:6px 14px;text-align:left}
 .kc-cpic{font-size:28px}
 @media (prefers-reduced-motion:reduce){.kc-blender.on,.kc-flame,.pc-wobble,.kc-glow,.kc-pop{animation:none}}
+/* 🐢 v1.99: the last Kitchen moves, calm when the iPad asks for Reduce Motion (shakes stop, turns and lifts are quick) */
+@media (prefers-reduced-motion:reduce){.kc-ti.kc-no,.kc-slot.kc-pulse{animation:none}.kc-flip.kc-turning,.kc-flip.kc-turned,.kc-slash{animation-duration:.01s}.kc-strip,.pc-carton{transition-duration:.05s}}
+.kc-mitts{margin:6px 0 0;text-align:center;font-size:17px;font-weight:800;color:var(--pink)}
 /* 7 steps (v1.94): the step dots shrink on a phone, so 💡 stays on screen */
 .kc-steps{min-width:0}.kc-steps i{flex:0 1 44px;min-width:28px;height:auto;aspect-ratio:1}.kc-hint{flex:none}
 @media (max-width:480px){.kc-steps{gap:5px}.kc-steps i{font-size:19px}}
