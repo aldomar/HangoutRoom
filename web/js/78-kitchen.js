@@ -36,7 +36,7 @@ function kitchenHi(){const p=P(); if(p&&!Object.keys(p.kitchen.stars).length) sa
 FURN_PIECES.fridge={room:6,icon:'🧊',name:'Fridge',orig:{body:'#bfe6ff',dark:'#86bfe6'},map:c=>({body:c.l,dark:c.m})};
 FURN_PIECES.counter={room:6,icon:'🍳',name:'Counter',orig:{top:'#fff4e2',front:'#ff9fc8',dark:'#d9709f'},map:c=>({top:c.l,front:c.b,dark:c.d})};
 FURN_PIECES.cabinets={room:6,icon:'🗄️',name:'Wall Cabinets',orig:{body:'#c9b3ff',dark:'#8d68dc'},map:c=>({body:c.l,dark:c.m})};
-LOCKED.fridge="Chef's Choice"; LOCKED.order='Customer orders'; // they open in a later Kitchen update (handleHot, section 9)
+LOCKED.fridge="Chef's Choice"; // opens in a later Kitchen update (handleHot, section 9); the 🛎️ order window opened in v1.95 (section 87)
 HOT_WORDS.recipes='Recipe book'; HOT_WORDS.sink='Sink'; HOT_WORDS.fridge='Fridge'; HOT_WORDS.order='Order window';
 Object.assign(SPY_FURN,{recipes:'Recipe Book',sink:'Sink',fridge:'Fridge',order:'Order Window'}); // 🔍 I Spy (section 50)
 

@@ -138,10 +138,24 @@ book and the first recipe. The other 7 recipes come in later updates.
   puts it in the room as a decoration, which can be moved to any room like everything else. Dishes can't be given as gifts yet.
 - **🫧 The sink** is a washing toy: wash fruit and vegetables, one after another, with no goals and no coins. Good for the littlest.
 - **🧸 Little mode** lets the Kitchen in: the recipe book (on Easy) and the sink. The fridge (🧊 Chef's Choice) and the
-  order window (🛎️ customer orders) say "coming in a future update".
+  order window (🛎️ customer orders) say "coming in a future update" (the order window opened in version 1.95).
 - 2 new stickers on the **Room & Style** page: 🥗 Little Chef (make a recipe) and 🍳 Star Chef (3 stars on Easy, Medium and
   Hard in one recipe).
 - Save data: save version 39 (`room6` for the room, `kitchen` for stars, dishes and coins today). Every older backup still restores.
+
+## 🛎️ Kitchen customers (version 1.95)
+Friends come to the Kitchen's 🛎️ order window to ask for food.
+- Tap the **order window**: a friend asks for a dish and one thing they love on it ("Mochi would like pancakes with strawberries").
+  The order card shows the dish and that thing as pictures, and the order is read aloud. ▶ **Cook it!** plays the recipe; what
+  they asked for is really in it (their fruit, topping, filling, vegetable, cookie shape, ice cream flavor or number of candles).
+- 8 customers: the 6 friends from the games (Mochi, Boo, Flap, Hop, Bolt and Zip), plus 🐻 Honey, a hungry bear, and 🐉 Ember,
+  a little dragon who loves extra-crispy pancakes. When the dish is done, the friend says thank you.
+- 🔄 **Someone else** brings a different order. The 🐣 🌟 🧠 tabs pick the level.
+- 📅 **Today's Special**, at the top of the recipe book: one order for the whole day, at the room's level. +5 coins the first time each
+  day; after that it can be cooked again just for fun. Nothing is lost by missing a day.
+- Coins: +3 per order (15 a day), on top of the recipe's own star coins. 🍽️ My Dishes shows who ate each dish.
+- 🧸 Little mode can use the order window (on Easy). 2 new stickers: 🛎️ Happy Customer and 📅 Special of the Day.
+- Save data: two small new fields (order coins today, the day of the last special). Every older backup still restores.
 
 ## 🎂 Six new recipes (version 1.94)
 Every page of the Kitchen's recipe book can be cooked now. Each step is a little game that also works with simple taps, and every

@@ -7,7 +7,8 @@
    kcMake(id, lvl, r, o) rolls until ok() holds, so a station never shows a broken puzzle. o (optional, v1.93) lets a recipe ask
    for its own thing: scoop {ing}, scale {thing:[one, many], max} or {ing}, tops {rows:1} (🧠 Hard: N things in R equal rows),
    and since v1.94 tops {things:[[one, many]…]}, parts {what} or {share:[one, many]}, words {w} (that sound-alike; {not: a regex} keeps the other 🧠 lines off other dishes), sequence {name}
-   (that KC_SEQ set), time {food:[name, verb]}.
+   (that KC_SEQ set), time {food:[name, verb]}; since v1.95 a 🛎️ customer's order: count {fruit}, pot {veg}, icecream {ice},
+   candles {n}, tops {first} (🧠 pizza: that topping first).
    Every puzzle is plain data (no drawing, no functions), with at least:
      {k: maker id, lvl, shown: the line on screen (emoji are fine), say: the spoken line (30 words at most, no emoji),
       hint: a short spoken help line (20 words at most)}
@@ -47,21 +48,22 @@ const kcScoopSay=q=>q===4?'one cup scoop':q===2?'half cup scoop':'quarter cup sc
 
 /* ---------- 🥣 count: what goes into the bowl (the Fruit Salad) ----------
    need: [{key, by:'id'|'col', n, label}]; tray: food ids to pick from (more than needed, + vegetables on 🧠 Hard). */
-KC_MAKERS.count={name:'Counting',lvls:['easy','medium','hard'],make(r,L){
+KC_MAKERS.count={name:'Counting',lvls:['easy','medium','hard'],make(r,L,o){
+  const want=o&&o.fruit||'';
   if(L==='easy'){
-    const k=kcPick(r,['strawberry','blueberry','cherry','kiwi','orange']), n=kcInt(r,2,6), F=KC_FOOD[k];
+    const k=want||kcPick(r,['strawberry','blueberry','cherry','kiwi','orange']), n=kcInt(r,2,6), F=KC_FOOD[k];
     return {k:'count',lvl:L,need:[{key:k,by:'id',n,label:F.many}],tray:kcShuf(r,Array(n+kcInt(r,2,3)).fill(k)),
       shown:`🥣 Put ${n} ${kcPlural(n,F)} in the bowl!`,say:`Put ${n} ${kcPlural(n,F)} in the bowl.`,hint:`We need ${n}. Count them one by one.`};
   }
   if(L==='medium'){
-    const cols=kcShuf(r,Object.keys(KC_BY_COL)), c1=cols[0], c2=cols[1], c3=cols[2], a=kcInt(r,2,5), b=kcInt(r,2,5);
+    const wc=want?KC_FOOD[want].col:'', cols=(wc?[wc].concat(kcShuf(r,Object.keys(KC_BY_COL)).filter(q=>q!==wc)):kcShuf(r,Object.keys(KC_BY_COL))), c1=cols[0], c2=cols[1], c3=cols[2], a=kcInt(r,2,5), b=kcInt(r,2,5);
     const of=(c,n)=>Array.from({length:n},(_,i)=>KC_BY_COL[c][i%KC_BY_COL[c].length]);
     return {k:'count',lvl:L,need:[{key:c1,by:'col',n:a,label:KC_COL_NAME[c1]},{key:c2,by:'col',n:b,label:KC_COL_NAME[c2]}],
       tray:kcShuf(r,of(c1,a+2).concat(of(c2,b+2),of(c3,2))),
       shown:`🥣 Put in ${a} ${c1} and ${b} ${c2} fruits!`,say:`Put in ${a} ${c1} fruits and ${b} ${c2} fruits.`,
       hint:`${a} ${c1} and ${b} ${c2}. Count each color.`};
   }
-  const ks=kcShuf(r,['blueberry','grape','plum','strawberry','cherry','kiwi']), A=ks[0], B=ks[1], FA=KC_FOOD[A], FB=KC_FOOD[B];
+  const ks=(want?[want].concat(kcShuf(r,['blueberry','grape','plum','strawberry','cherry','kiwi']).filter(q=>q!==want)):kcShuf(r,['blueberry','grape','plum','strawberry','cherry','kiwi'])), A=ks[0], B=ks[1], FA=KC_FOOD[A], FB=KC_FOOD[B];
   const veg=()=>kcShuf(r,['carrot','broccoli','onion','potato']).slice(0,3);
   if(r()<0.5){
     const g=kcInt(r,2,3); let k=kcInt(r,2,4); if((g*k)%2) k++;
@@ -137,7 +139,8 @@ KC_MAKERS.tops={name:'Counting toppings',lvls:['easy','medium','hard'],make(r,L,
     return {k:'tops',lvl:L,kind:'rows',rows,cols,n:rows*cols,thing:T[0],shown:`🫐 Make ${rows} rows of ${cols} ${T[1]}!`,
       say:`Make ${rows} rows, with ${cols} ${T[1]} in each row.`,hint:`${rows} rows of ${cols} makes ${rows*cols}.`};}
   // 🧠 a pizza in 4 or 8 slices: one topping on a half or a quarter, another on a different part
-  const slices=kcPick(r,[4,8]), two=kcShuf(r,KC_PIZZA_THINGS).slice(0,2), parts=kcShuf(r,[[1,2],[1,4]]);
+  const first=o&&o.first?KC_PIZZA_THINGS.find(t=>t[0]===o.first):null;
+  const slices=kcPick(r,[4,8]), two=(first?[first].concat(kcShuf(r,KC_PIZZA_THINGS).filter(q=>q!==first)):kcShuf(r,KC_PIZZA_THINGS)).slice(0,2), parts=kcShuf(r,[[1,2],[1,4]]);
   const fr=parts.map(p=>p[1]), sl=fr.map(d=>slices/d), word=d=>d===2?'half':'a quarter';
   return {k:'tops',lvl:L,kind:'frac',slices,parts:two.map((t,i)=>({thing:t[0],pic:t[1],of:fr[i],slices:sl[i]})),
     shown:`🍕 ${kcCap(two[0][0])} on ${fr[0]===2?'½':'¼'} of the pizza, ${two[1][0]} on ${fr[1]===2?'½':'¼'}!`,
@@ -358,8 +361,8 @@ const kcMoneyOk=(pz,used)=>Object.entries(used).reduce((s,[k,n])=>s+(+k)*n,0)===
    need: [{key, n}] (vegetables); tray: more than needed, + 2 fruits on 🧠 Hard (they don't go in soup). 🐣/🌟 the card has
    pictures, 🧠 only words. */
 const KC_POT_VEG=['carrot','potato','broccoli','onion'];
-KC_MAKERS.pot={name:'Recipe card',lvls:['easy','medium','hard'],make(r,L){
-  const ks=kcShuf(r,KC_POT_VEG).slice(0,L==='easy'?1:L==='medium'?2:3), need=ks.map(k=>({key:k,n:kcInt(r,1,L==='hard'?4:3)}));
+KC_MAKERS.pot={name:'Recipe card',lvls:['easy','medium','hard'],make(r,L,o){
+  const v=o&&o.veg||'', ks=(v?[v].concat(kcShuf(r,KC_POT_VEG).filter(q=>q!==v)):kcShuf(r,KC_POT_VEG)).slice(0,L==='easy'?1:L==='medium'?2:3), need=ks.map(k=>({key:k,n:kcInt(r,1,L==='hard'?4:3)}));
   const fruit=L==='hard'?kcShuf(r,['apple','banana','strawberry','pear']).slice(0,2):[];
   const tray=kcShuf(r,need.flatMap(nd=>Array(nd.n+kcInt(r,1,2)).fill(nd.key)).concat(fruit));
   const words=kcAnd(need.map(nd=>`${nd.n} ${kcPlural(nd.n,KC_FOOD[nd.key])}`));
@@ -371,8 +374,8 @@ KC_MAKERS.pot={name:'Recipe card',lvls:['easy','medium','hard'],make(r,L){
 /* ---------- 🍨 icecream: scoops for the sundae (v1.94) ----------
    need: [{key, n}] (KC_FOOD ice cream ids). 🐣 N of one; 🌟 a and b of two; 🧠 a half or a quarter of T, the rest another. */
 const KC_ICE=['iceVanilla','iceChoc','iceBerry','iceMint'];
-KC_MAKERS.icecream={name:'Ice cream scoops',lvls:['easy','medium','hard'],make(r,L){
-  const ks=kcShuf(r,KC_ICE), F=k=>KC_FOOD[k], nm=(n,k)=>`${n} ${kcPlural(n,F(k))}`;
+KC_MAKERS.icecream={name:'Ice cream scoops',lvls:['easy','medium','hard'],make(r,L,o){
+  const wi=o&&o.ice||'', ks=(wi?[wi].concat(kcShuf(r,KC_ICE).filter(q=>q!==wi)):kcShuf(r,KC_ICE)), F=k=>KC_FOOD[k], nm=(n,k)=>`${n} ${kcPlural(n,F(k))}`;
   if(L==='easy'){const n=kcInt(r,2,4);
     return {k:'icecream',lvl:L,need:[{key:ks[0],n}],shown:`🍨 Put ${nm(n,ks[0])} in the bowl!`,say:`Put ${nm(n,ks[0])} in the bowl.`,hint:`Count to ${n}.`};}
   if(L==='medium'){const a=kcInt(r,1,3), b=kcInt(r,1,3);
@@ -386,10 +389,11 @@ KC_MAKERS.icecream={name:'Ice cream scoops',lvls:['easy','medium','hard'],make(r
 
 /* ---------- 🕯️ candles: how many on the cake (v1.94) ----------
    n (1-8). 🐣 count N; 🌟 a, then b more; 🧠 g groups of k. */
-KC_MAKERS.candles={name:'Candles',lvls:['easy','medium','hard'],make(r,L){
-  if(L==='easy'){const n=kcInt(r,1,6);return {k:'candles',lvl:L,n,shown:`🕯️ Put ${n} ${n===1?'candle':'candles'} on the cake!`,say:`Put ${n} ${n===1?'candle':'candles'} on the cake.`,hint:`Count to ${n}.`};}
-  if(L==='medium'){const a=kcInt(r,2,5), b=kcInt(r,1,3);
+KC_MAKERS.candles={name:'Candles',lvls:['easy','medium','hard'],make(r,L,o){
+  const N=o&&o.n||0; // a customer's number: 🐣 1-6, 🌟 3-8, 🧠 4, 6 or 8 (kcCandleN)
+  if(L==='easy'){const n=N||kcInt(r,1,6);return {k:'candles',lvl:L,n,shown:`🕯️ Put ${n} ${n===1?'candle':'candles'} on the cake!`,say:`Put ${n} ${n===1?'candle':'candles'} on the cake.`,hint:`Count to ${n}.`};}
+  if(L==='medium'){let a=kcInt(r,2,5), b=kcInt(r,1,3); if(N){b=kcInt(r,1,Math.min(3,N-2));a=N-b;}
     return {k:'candles',lvl:L,n:a+b,shown:`🕯️ Put on ${a} candles, then ${b} more!`,say:`Put on ${a} candles, and then ${b} more.`,hint:`${a} and ${b} more. Count on from ${a}.`};}
-  const g=kcInt(r,2,4), k=kcInt(r,2,Math.floor(8/g));
+  let g=kcInt(r,2,4), k=kcInt(r,2,Math.floor(8/g)); if(N){g=kcPick(r,[2,3,4].filter(x=>N%x===0&&N/x>=2));k=N/g;}
   return {k:'candles',lvl:L,n:g*k,g,each:k,shown:`🕯️ Put on ${g} groups of ${k} candles!`,say:`Put on ${g} groups of ${k} candles. How many is that?`,hint:`${g} groups of ${k}. Count by ${k}s.`};
 },ok(pz){return kcPzOk(pz)&&pz.n>=1&&pz.n<=8;}};

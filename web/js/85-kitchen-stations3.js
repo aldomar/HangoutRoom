@@ -59,7 +59,9 @@ KC_STATIONS.stack={start(ctx){
   const r=ctx.rnd, L=ctx.lvl, cake=kcRid(ctx)==='cake';
   let order, opts, i=0, alive=true, fixed=false;
   if(cake){const ks=kcShuf(r,Object.keys(KC_CAKES)).slice(0,L==='hard'?4:3);order=ks.map((k,j)=>({k,w:200-j*34}));opts=kcShuf(r,order.map((o,j)=>j));}
-  else{const f=kcShuf(r,KC_FILLINGS).slice(0,L==='easy'?2:L==='medium'?3:4);order=['bread'].concat(f,['bread']).map(k=>({k}));
+  else{const W=kcWant(ctx), f=kcShuf(r,KC_FILLINGS).slice(0,L==='easy'?2:L==='medium'?3:4);
+    if(W.fill&&!f.includes(W.fill)) f[Math.floor(r()*f.length)]=W.fill; // 🛎️ an order's filling (section 87)
+   order=['bread'].concat(f,['bread']).map(k=>({k}));
     opts=kcShuf(r,[...new Set(['bread'].concat(f,kcShuf(r,KC_FILLINGS.filter(x=>!f.includes(x))).slice(0,2)))]);}
   const nameOf=o=>cake?KC_CAKES[o.k].name:KC_LAYERS[o.k].name;
   function stackG(){
@@ -281,7 +283,8 @@ const KC_DISH_WORDS=/pancake|pizza|soup|salad|cookie|sundae|cake|sandwich|smooth
 const KC_WORD_OF={sundae:'sundae',soup:'thyme',cake:'flour',cookies:'eight',pizza:'whole',sandwich:'roll'};
 const kcCardG=lines=>`<g transform="translate(160 70)"><rect width="480" height="${70+lines.length*62}" rx="22" fill="#fff6e8" stroke="#c98b52" stroke-width="5" stroke-dasharray="12 8"/>`
   +`<text x="240" y="48" text-anchor="middle" font-size="30" font-weight="900" fill="#8a6a4a">🧾 Recipe card</text>`
-  +lines.map((t,i)=>`<text x="30" y="${108+i*62}" font-size="30" font-weight="800" fill="#3a2a3f">${esc(t)}</text>`).join('')+`</g>`;
+  +lines.map((t,i,a)=>{const fs=Math.max(22,Math.min(30,Math.floor(420/(Math.max(...a.map(x=>x.length))*0.56)))); // long lines: smaller letters (the same on the whole card) so they fit
+    return `<text x="30" y="${108+i*62}" font-size="${fs}" font-weight="800" fill="#3a2a3f"${t.length*0.56*fs>420?' textLength="420" lengthAdjust="spacingAndGlyphs"':''}>${esc(t)}</text>`;}).join('')+`</g>`;
 KC_STATIONS.words={start(ctx){
   const L=ctx.lvl, rid=kcRid(ctx), pz=kcMake('words',L,ctx.rnd,{w:KC_WORD_OF[rid],not:KC_DISH_WORDS}); // the 🧠 card only names this dish
   const art=L==='hard'?kcCardG(pz.card):L==='medium'?kcCardG([pz.line]):`<circle cx="400" cy="250" r="150" fill="#f1e4ff" ${kcL(5)}/><text x="400" y="300" text-anchor="middle" font-size="150">👂</text>`;
