@@ -246,7 +246,9 @@ const GIFT_TIMELINE=[
   {v:'1.94',d:'2026-12-14',i:'🎂',n:'Six New Recipes',why:'Every page of the recipe book can be cooked now!',
     news:['🥪 Sandwich, 🍕 Pizza and 🍲 Veggie Soup','🍪 Cookies, 🍨 Smoothie & Sundae and 🎂 Birthday Cake','🧠 Count, share, read the clock and more while you cook']},
   {v:'1.95',d:'2026-12-15',i:'🛎️',n:'Kitchen Customers',why:'Hungry friends come to the Kitchen window to order food!',
-    news:['🛎️ Tap the order window: friends ask for their favorite food','🐻 A hungry bear and 🐉 a dragon who loves extra crispy','📅 A new Daily Special every day in the recipe book']}
+    news:['🛎️ Tap the order window: friends ask for their favorite food','🐻 A hungry bear and 🐉 a dragon who loves extra crispy','📅 A new Daily Special every day in the recipe book']},
+  {v:'1.96',d:'2026-12-16',i:'🧊',n:"Chef's Choice",why:'The fridge picks a surprise recipe, and the stove is for messy cooking!',
+    news:["🧊 Chef's Choice: a surprise recipe with a silly twist",'🌈 Silly colors, ⏱️ a stopwatch or 🤫 a secret ingredient','🎨 Messy Kitchen at the stove: invent any dish you like']}
 ];
 
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];

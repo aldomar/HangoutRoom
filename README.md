@@ -143,6 +143,22 @@ book and the first recipe. The other 7 recipes come in later updates.
   Hard in one recipe).
 - Save data: save version 39 (`room6` for the room, `kitchen` for stars, dishes and coins today). Every older backup still restores.
 
+## 🧊 Chef's Choice + 🎨 Messy Kitchen (version 1.96)
+- Tap the **🧊 fridge**: it picks a surprise recipe at about her level, with a twist. 🎲 **Roll again** picks another;
+  ▶ **Cook it!** plays it. The twists are just for fun: stars and coins work the same as in the recipe book.
+  - 🌈 **Silly Colors:** the food comes in funny colors (green peaches, blue bananas).
+  - ⏱️ **Speed Round:** a stopwatch counts up while she cooks. It never runs out and nothing is lost; the end shows her time
+    and her best for that recipe. It waits while the game is paused. Not in 🧸 Little rooms.
+  - 🤫 **Mystery Ingredient:** she picks a secret silly ingredient (a pickle, a gummy worm…) at the start. At the end a friend
+    tastes it and guesses; she answers 👍 or 👎. Saying 👎 every time fools them!
+- Tap the **stove** for 🎨 **Messy Kitchen**: no recipe, no goals, no wrong answers. Pick something to cook on (a bowl, a plate,
+  pancakes, a pizza, toast or a cake), then tap any food on the tray to drop it on (or pick one and tap where it goes).
+  🌀 Mix, 🔥 Cook (twice = extra crispy), ↩ Undo, 🔄 New. ✔ **Serve** and a friend tastes the invention ("Extra crispy pickle
+  pancakes?!") with a funny face. No coins.
+- 🧸 Little mode can use both (the fridge always picks 🐣 Easy).
+- 2 new stickers: 🧊 Chef's Choice and 🎨 Messy Chef.
+- Save data: one small new field (the ⏱️ bests). Every older backup still restores.
+
 ## 🛎️ Kitchen customers (version 1.95)
 Friends come to the Kitchen's 🛎️ order window to ask for food.
 - Tap the **order window**: a friend asks for a dish and one thing they love on it ("Mochi would like pancakes with strawberries").

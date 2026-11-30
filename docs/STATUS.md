@@ -33,6 +33,10 @@ _Last updated: 2026-11-28_
     `87-kitchen-orders.js`. An order (`KC.run.order`) asks for one thing (`KC_WANT`); stations read it with `kcWant(ctx)` and pass it to
     their maker, so it is really in the dish. +3 an order (15 a day), the special +5 once a day. Save: `kitchen.orders`, `kitchen.special`
     (defaults in `normalize()`, no new save version), a dish's `who`. Next: v1.96 🧊 Chef's Choice + 🎨 Messy Kitchen.
+  - The owner tested v1.95 ("that worked"; the one thing seen, a recipe-card line cut off, was fixed on #100).
+  - ✅ v1.96 🧊 Chef's Choice + 🎨 Messy Kitchen: PR #101 on branch `feature/kitchen-fridge`, stacked on `feature/kitchen-orders`. New files
+    `88-kitchen-choice.js` and `89-kitchen-messy.js`. Twists ride in `KC.run.twist`; 🤫 adds the `secret`/`guess` steps; ⏱️ counts up only.
+    The stove is a new hotspot (`messy`). Save: `kitchen.fast` (defaults in `normalize()`, no new save version). Next: v1.97 👯 Together + 🏆.
 - **🎁 The children have the app (2026-11-26).** Their first requests are **Phase 16** (`PLAN.md`). Two PRs:
   - ✅ v1.82 💜 Content Pack 6: built, PR open (branch `feature/pack6`, from `main`). New file `74-pack6.js`: 6 coloring pages
     (axolotl, whale shark, dino pup, jellyfish, sea turtle, star pony), the purple Axolotl Plush and the Dino Pup Plush, purple pop-its +

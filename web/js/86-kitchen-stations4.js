@@ -56,7 +56,7 @@ KC_STATIONS.sort={start(ctx){
   function draw(){
     const x=it(), pic=x?(KC_FOOD[x.id]?kcFood(x.id,400,240,5.5):`<text x="400" y="300" text-anchor="middle" font-size="170">${x.id}</text>`):'';
     kcSvgIn(ctx,`<circle cx="400" cy="240" r="170" fill="#ffffff14" stroke="#ffffff40" stroke-width="4"/><g class="kc-pop">${pic}</g>`
-      +`<text x="400" y="470" text-anchor="middle" font-size="30" font-weight="900" fill="#fff">${i+1} / ${pz.items.length}</text>`,[190,40,420,450]);
+      +`<text x="400" y="470" text-anchor="middle" font-size="30" font-weight="900" fill="#fff">${Math.min(i+1,pz.items.length)} / ${pz.items.length}</text>`,[190,40,420,450]);
     ctx.tools.innerHTML=`<div class="kc-tops">`+pz.bins.map(b=>`<button class="btn ghost kc-topbtn kc-bin" data-bin="${b.id}" aria-label="${b.name}">${b.icon} <span class="tn">${b.name}</span> <b>${got[b.id]}</b></button>`).join('')+`</div>`;
     ctx.tools.querySelectorAll('[data-bin]').forEach(b=>b.onclick=()=>pick(b.dataset.bin));
   }

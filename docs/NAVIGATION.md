@@ -1,6 +1,6 @@
 # Navigation map and rules
 
-_Written 2026-11-27 (navigation review); updated for v1.85 (one end box, pet games back to the pet menu) v1.86 (every Back shows where it goes) and v1.87 (Back mid-round pauses and asks) and v1.91 (the 🍳 Kitchen, with the Backyard behind it) and v1.95 (the 🛎️ order window and the 📅 Daily Special). Keep it up to date when a screen, mode, game or way out is added._
+_Written 2026-11-27 (navigation review); updated for v1.85 (one end box, pet games back to the pet menu) v1.86 (every Back shows where it goes) and v1.87 (Back mid-round pauses and asks) and v1.91 (the 🍳 Kitchen, with the Backyard behind it) and v1.95 (the 🛎️ order window and the 📅 Daily Special) and v1.96 (🧊 Chef's Choice and 🎨 Messy Kitchen). Keep it up to date when a screen, mode, game or way out is added._
 
 This page answers "how does a child get into each part of the app, and how do they get back out?". It comes from reading
 the code (`show()` in `web/js/09-screens.js`, every Back handler and every end-of-game box), not from the screens alone.
@@ -88,9 +88,12 @@ flowchart TD
   KITCHEN -- sink --> KSINK[🫧 Sink: washing toy]
   KITCHEN -- "order window" --> KORDER[🛎️ Orders: a customer → the recipe]
   KORDER -- "Cook it: ⬅ 🛎️ Orders (asks mid-recipe); end box ⬅ 🍳 Kitchen / 🍽️ Put it out / 🛎️ Next order" --> KORDER
+  KITCHEN -- fridge --> KCHOICE[🧊 Chef's Choice: a recipe + a twist]
+  KCHOICE -- "Cook it: ⬅ 🧊 Chef's Choice (asks mid-recipe); end box ⬅ 🍳 Kitchen / 🍽️ Put it out / 🎲 Another" --> KCHOICE
+  KITCHEN -- stove --> KMESSY[🎨 Messy Kitchen: cook anything]
   KBOOK -- "📅 Today's Special: ⬅ 📖 Recipes; end box ⬅ 📖 Recipes / 🔁 Again" --> KBOOK
 
-  SOC & BALL & STAGE & CODE & MUSIC & BRAIN & GARDEN & FID & CARDS & STK & LITTLE & ART & ABOUT & CLOSET & KBOOK & KSINK & KORDER -- "⬅ (to the room it was opened from)" --> ROOMS((the room on screen))
+  SOC & BALL & STAGE & CODE & MUSIC & BRAIN & GARDEN & FID & CARDS & STK & LITTLE & ART & ABOUT & CLOSET & KBOOK & KSINK & KORDER & KCHOICE & KMESSY -- "⬅ (to the room it was opened from)" --> ROOMS((the room on screen))
   SOC & BALL & BRAIN & STAGE -- "👯" --> TGP[Who is playing? box]
   TGP -- "a room or 👤 Guest" --> DUEL[the duel, on the same screen]
   DUEL -- "Just me / Play again" --> SOC & BALL & BRAIN & STAGE
@@ -131,6 +134,8 @@ is the only "go to my room" control.
 | 🫧 Sink (Kitchen) | The Kitchen's sink | ⬅ 🍳 Kitchen | ✔ | – | v1.91. A washing toy with no end and no coins. The 🧊 fridge only says "coming in a future update" |
 | 🛎️ Orders (Kitchen) | The Kitchen's order window | ⬅ 🍳 Kitchen; ▶ Cook it → the recipe with ⬅ 🛎️ Orders | ✔ | – | v1.95. 🔄 Someone else, 🐣 🌟 🧠 tabs. Back mid-recipe: ⏸️ ⬅ 🛎️ Orders / ▶ Keep playing. End box: ⬅ 🍳 Kitchen / 🍽️ Put it out / 🛎️ Next order |
 | 📅 Today's Special (Kitchen) | The 📅 card at the top of 📖 Recipes | ⬅ 📖 Recipes; ▶ Cook it → the recipe with ⬅ 📖 Recipes | ✔ (on Easy) | – | v1.95. No tabs (the room's level). End box: ⬅ 📖 Recipes / 🍽️ Put it out / 🔁 Again |
+| 🧊 Chef's Choice (Kitchen) | The Kitchen's fridge | ⬅ 🍳 Kitchen; ▶ Cook it → the recipe with ⬅ 🧊 Chef's Choice | ✔ (always Easy) | – | v1.96. 🎲 Roll again. Back mid-recipe: ⏸️ ⬅ 🧊 Chef's Choice / ▶ Keep playing. End box: ⬅ 🍳 Kitchen / 🍽️ Put it out / 🎲 Another. 🤫 adds a first and a last step |
+| 🎨 Messy Kitchen (Kitchen) | The Kitchen's stove | ⬅ 🍳 Kitchen | ✔ | – | v1.96. Pick a base, add food, ✔ Serve. Back with an unserved dish: ⏸️ ⬅ 🍳 Kitchen / ▶ Keep playing (nothing made: leaves at once). End box: ⬅ 🍳 Kitchen / 🔁 Again |
 | 🧸 Play | 🧸 button; the desk in Little mode | Toy → ⬅ 🖍️ Pictures / ⬅ 🧸 Play → ⬅ + room | ✔ | – | No end (by design) |
 | I Spy (mode) | 🔍 | ✖; end box: ⬅ + this room (stays here) / 🔁 Again | ✖ | – | Top bar and arrows hidden |
 | Pet menu (box) | The pet | ✖ Close, 🙈, 🎾, 🦮, 🛖 Home | ✖ Close | – | |

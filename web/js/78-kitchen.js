@@ -5,10 +5,10 @@
    🌳 Backyard hangs off the Kitchen (one more ⬅️), and her window is still a one-tap shortcut to the Backyard.
    '' as the wall or floor means "not visited yet": kitchenStart() then gives it the free Kitchen Tiles wall and Kitchen
    Checks floor. Built in (kitchenFurniture, the same {wall, floor:[{y, h}]} shape as the other rooms):
-   - the 🧊 fridge (data-hot="fridge": Chef's Choice, a future update, so it is in LOCKED for now),
+   - the 🧊 fridge (data-hot="fridge": Chef's Choice, section 88, since v1.96),
    - the counter with the 📖 recipe book (data-hot="recipes" → the recipe screen, section 79) and the 🫧 sink
-     (data-hot="sink" → the washing toy, section 79), and a cooktop with an oven,
-   - the 🛎️ order window on the wall (data-hot="order": customer orders, a future update, in LOCKED).
+     (data-hot="sink" → the washing toy, section 79), and a cooktop with an oven (data-hot="messy": 🎨 Messy Kitchen, section 89, v1.96),
+   - the 🛎️ order window on the wall (data-hot="order": customer orders, section 87, since v1.95).
    The fridge, the counter and the wall cabinets can be recolored (FURN_PIECES). 🧸 Little mode lets the Kitchen in
    (LOCK_ROOMS, section 66): the recipe book on Easy and the sink.
    Saved ids: room 6, kitchenTile, kitchenCheck, the piece ids fridge/counter/cabinets and the decorations below.
@@ -36,9 +36,9 @@ function kitchenHi(){const p=P(); if(p&&!Object.keys(p.kitchen.stars).length) sa
 FURN_PIECES.fridge={room:6,icon:'🧊',name:'Fridge',orig:{body:'#bfe6ff',dark:'#86bfe6'},map:c=>({body:c.l,dark:c.m})};
 FURN_PIECES.counter={room:6,icon:'🍳',name:'Counter',orig:{top:'#fff4e2',front:'#ff9fc8',dark:'#d9709f'},map:c=>({top:c.l,front:c.b,dark:c.d})};
 FURN_PIECES.cabinets={room:6,icon:'🗄️',name:'Wall Cabinets',orig:{body:'#c9b3ff',dark:'#8d68dc'},map:c=>({body:c.l,dark:c.m})};
-LOCKED.fridge="Chef's Choice"; // opens in a later Kitchen update (handleHot, section 9); the 🛎️ order window opened in v1.95 (section 87)
-HOT_WORDS.recipes='Recipe book'; HOT_WORDS.sink='Sink'; HOT_WORDS.fridge='Fridge'; HOT_WORDS.order='Order window';
-Object.assign(SPY_FURN,{recipes:'Recipe Book',sink:'Sink',fridge:'Fridge',order:'Order Window'}); // 🔍 I Spy (section 50)
+// (the 🧊 fridge and 🛎️ order window were in LOCKED until v1.96 and v1.95)
+HOT_WORDS.recipes='Recipe book'; HOT_WORDS.sink='Sink'; HOT_WORDS.fridge='Fridge'; HOT_WORDS.order='Order window'; HOT_WORDS.messy='Stove';
+Object.assign(SPY_FURN,{recipes:'Recipe Book',sink:'Sink',fridge:'Fridge',order:'Order Window',messy:'Stove'}); // 🔍 I Spy (section 50)
 
 function kitchenFurniture(split){
   const o='stroke="#2b2235" stroke-width="4" stroke-linejoin="round"', fr=furnC('fridge'), ct=furnC('counter'), cb=furnC('cabinets');
@@ -54,7 +54,7 @@ function kitchenFurniture(split){
     +`<rect x="706" y="86" width="114" height="118" rx="8" fill="none" stroke="${cb.dark}" stroke-width="4"/><rect x="850" y="86" width="114" height="118" rx="8" fill="none" stroke="${cb.dark}" stroke-width="4"/>`
     +`<circle cx="822" cy="150" r="6" fill="#ffd166" stroke="#2b2235" stroke-width="3"/><circle cx="848" cy="150" r="6" fill="#ffd166" stroke="#2b2235" stroke-width="3"/></g>`;
   const F=[];
-  // the fridge, with fruit magnets: Chef's Choice later (LOCKED for now)
+  // the fridge, with fruit magnets: 🧊 Chef's Choice (section 88)
   F.push({y:500,h:`<g class="hot" data-hot="fridge" data-piece="fridge"><rect x="36" y="160" width="168" height="340" rx="22" fill="${fr.body}" ${o}/>`
     +`<path d="M36 272 H204" stroke="#2b2235" stroke-width="4"/><rect x="180" y="196" width="10" height="52" rx="5" fill="${fr.dark}" stroke="#2b2235" stroke-width="3"/>`
     +`<rect x="180" y="300" width="10" height="90" rx="5" fill="${fr.dark}" stroke="#2b2235" stroke-width="3"/>`
@@ -69,7 +69,8 @@ function kitchenFurniture(split){
     +`<rect x="800" y="398" width="168" height="80" rx="8" fill="#4a3d63" ${o}/><rect x="814" y="414" width="140" height="44" rx="6" fill="#ffb36b" opacity=".55"/><rect x="806" y="390" width="156" height="8" rx="4" fill="#2b2235"/>`
     +`<rect x="210" y="364" width="784" height="24" rx="8" fill="${ct.top}" ${o}/>`
     +`<ellipse cx="850" cy="362" rx="34" ry="6" fill="#2b2235"/><ellipse cx="930" cy="362" rx="26" ry="5" fill="#2b2235"/>`
-    +`<path d="M912 352 h36 l-4 -24 h-28Z" fill="#a97cff" ${o}/><path d="M908 330 h44" stroke="#2b2235" stroke-width="5" stroke-linecap="round"/>`;
+    +`<path d="M912 352 h36 l-4 -24 h-28Z" fill="#a97cff" ${o}/><path d="M908 330 h44" stroke="#2b2235" stroke-width="5" stroke-linecap="round"/>`
+    +`<g class="hot" data-hot="messy" data-piece="stove"><rect x="796" y="318" width="176" height="164" fill="transparent"/>${sign(884,300,'🎨 Play')}</g>`; // the stove: 🎨 Messy Kitchen
   c+=`<g class="hot" data-hot="sink" data-piece="sink"><rect x="640" y="330" width="150" height="40" fill="transparent"/><ellipse cx="715" cy="368" rx="66" ry="10" fill="#8aa7bf" ${o}/>`
     +`<path d="M700 368 V318 Q700 296 722 296 H738 Q752 296 752 310 V318" fill="none" stroke="#9fb3c8" stroke-width="10" stroke-linecap="round"/>`
     +`<path d="M700 368 V318 Q700 296 722 296 H738 Q752 296 752 310 V318" fill="none" stroke="#2b2235" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>`

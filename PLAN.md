@@ -1620,7 +1620,10 @@ Sections (one PR each unless noted):
    - ✅ **v1.95 🛎️ Customers + 📅 Daily Special** (branch `feature/kitchen-orders`, stacked on `feature/kitchen-recipes`): new file
      `87-kitchen-orders.js`; the order window opens a customer's order (`KC_WANT`: one thing per recipe, made real by the stations
      through `kcWant`), 🔄 someone else, the 📅 card at the top of the book. Save: `kitchen.orders{day,n}`, `kitchen.special`, a dish's `who`.
-   - ⬜ v1.96 🧊 Chef's Choice + 🎨 Messy Kitchen.
+   - ✅ **v1.96 🧊 Chef's Choice + 🎨 Messy Kitchen** (branch `feature/kitchen-fridge`, stacked on `feature/kitchen-orders`): new files
+     `88-kitchen-choice.js` (the fridge: a random recipe near the band + 🌈 silly / ⏱️ speed / 🤫 mystery; the silly foods `KC_SILLY`) and
+     `89-kitchen-messy.js` (the stove: 6 things to cook on, every food on a tray, mix / cook / undo, a customer's reaction; no coins).
+     Save: `kitchen.fast` (⏱️ bests), `stats.choice/messy`.
    - ⬜ v1.97 👯 Together + 🏆 prizes, variants, stamps, dish gifts.
 6. **Polish:** narration pass, sounds, Reduce Motion, an accessibility check of every station, playtest notes turned into fixes.
 
