@@ -54,7 +54,7 @@ function kcBook(){
       const st=kcStars(p,r.id,lvl), stamps=KC_LVLS.map(l=>`<i class="${kcStars(p,r.id,l)?'on':''}">${KC_LV_ICON[l]}</i>`).join('');
       return `<button class="kc-rcp${r.soon?' soon':''}" data-rcp="${r.id}" aria-label="${esc(r.name)}${r.soon?', coming soon':''}">`
         +`<span class="kc-no">${i+1}</span>${i===0&&fresh?'<span class="kc-first">⭐ Start here</span>':''}`
-        +(r.soon?`<span class="kc-ri">${r.icon}</span>`:`<svg class="kc-rpic" viewBox="-96 -132 192 140" aria-hidden="true">${kcDishG(null)}</svg>`)
+        +(r.soon?`<span class="kc-ri">${r.icon}</span>`:`<svg class="kc-rpic" viewBox="-96 -132 192 140" aria-hidden="true">${kcDishG(r.sample||null)}</svg>`)
         +`<b>${esc(r.name)}</b>`+(r.soon?`<span class="kc-soon">🔜 Soon</span>`
           :`<span class="kc-st">${[1,2,3].map(n=>`<i class="${st>=n?'on':''}">⭐</i>`).join('')}</span><span class="kc-stamps">${stamps}</span>`)+`</button>`;}).join('')+`</div>`
     +`<button class="btn ghost kc-dishbtn" id="kcDishBtn" aria-label="My dishes">🍽️ <span class="tn">My Dishes</span> <b>${p.kitchen.dishes.length}</b></button>`;

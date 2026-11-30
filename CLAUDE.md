@@ -323,7 +323,13 @@ rule by hand.
       A puzzle is plain data: `k, lvl, shown, say` (30 words, no emoji), `hint` (20 words), and `choices[]` + `answer` (+ `pics[]`) when she picks.
       Cups are counted in quarters (`kcCups`, `kcCupsSay`). Banks: `KC_HOMO` (sound-alikes; a 🐣 question never says the word), `KC_SEQ`, `KC_SPELL`
       (scrambles never make a `WS_NO` word), `KC_STORE`, `KC_SHOP`. A station asks `kcMake` for its puzzle; a new kind of puzzle is a new maker
-      (the smoke test runs every maker at every level over 300 seeds).
+      (the smoke test runs every maker at every level over 300 seeds). Since v1.93 `kcMake(id, lvl, r, o)`: `o` asks for a recipe's own things
+      (scoop `{ing}`, scale `{thing, max}`/`{ing}`, tops `{rows:1}`); without it a maker makes exactly what it did before.
+  83. `83-kitchen-pancakes.js` (v1.93) 🥞 Pancake Stack: the stations `crack` (🧠 a double batch first), `scoop` (`kcScoopOk`), `pour` (🧠 only,
+      `PC_CUP`), `stir`, `flip` (`PC_FLIP` per level, `PC_BURN`; requestAnimationFrame only while on screen, paused by `NAV_HOLD`) and `tops`
+      (`PC_SPOTS`, a 5 × 3 grid, so rows are rows). Pancake toppings join `KC_TOPS` after `KC_TOP_IDS` is made (so the ✨ plate doesn't
+      show them). A dish is `f` = 'pancake'/'crispy' per pancake + `c` toppings, drawn by `KC_DISH_ART.pancakes` (80 has `KC_DISH_ART`
+      and each recipe's `sample` for the book). With pointer capture a release's target is the svg: read what was touched on pointerdown.
   68. `68-undo.js` ↩ Undo (v1.74): `undoArm()` (a copy of the profile just before), `undoShow(u, back)`, `undoDo`, `undoOff`, `undoLeave`
       (called by `show()`), `#undoBar`. Hooked into `tryBuy`, `buyConsumable` (08) and `sendGift` (32). **A new shop must buy through
       `tryBuy`/`buyConsumable`** so it gets Undo; a new way to spend or give coins outside them should call `undoArm`/`undoShow` itself.

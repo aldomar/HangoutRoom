@@ -143,6 +143,20 @@ book and the first recipe. The other 7 recipes come in later updates.
   Hard in one recipe).
 - Save data: save version 39 (`room6` for the room, `kitchen` for stars, dishes and coins today). Every older backup still restores.
 
+## 🥞 Pancake Stack (version 1.93)
+The second page of the Kitchen's recipe book is open. Each step is a little game, and every one works with simple taps too.
+- 🥚 **Crack the eggs:** tap the egg twice, then pull it apart (or tap once more). On 🌟/🧠 bits of shell can fall in: tap them out.
+  On 🧠 Hard she first works out a double batch ("Double it! 2 eggs becomes…?") and cracks that many.
+- 🥄 **Scoop the flour:** drag a scoop to the bowl, or tap it. 🐣 1-cup scoops (it stops when it's right), 🌟 ½-cup scoops,
+  🧠 ½ and ¼ cups together; ✔ checks, ↩ empties the bowl.
+- 🥛 **Pour the milk** (🧠 only): press and hold to pour, let go at the right line on the measuring cup. A tap pours ¼ cup.
+- 🌀 **Stir:** draw circles in the bowl (or tap) until the lumps are gone.
+- 🍳 **Cook and flip:** wait for the bubbles, then tap the pancake when the smiley reaches the ⭐. 🐣 1 pancake that never
+  burns; 🌟 2 pancakes; 🧠 3 at once. Too late is "Extra crispy!": still a pancake, just a darker one.
+- 🫐 **Toppings:** 🐣 put on 2–8; 🌟 make rows ("3 rows of 4"); 🧠 share them into equal rows ("12 in 3 equal rows").
+- The finished stack goes in 🍽️ My Dishes and can be put out in any room. Stars and coins work like the Fruit Salad's.
+- No save change.
+
 ## 🧩 Kitchen puzzles (version 1.92)
 Behind the scenes, the Kitchen learned to make its own puzzles, ready for the recipes still to come. Each kind of puzzle
 has an 🐣 Easy, 🌟 Medium and 🧠 Hard version, and a new one is made every time she plays (nothing is saved).
