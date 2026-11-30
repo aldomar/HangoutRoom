@@ -143,6 +143,22 @@ book and the first recipe. The other 7 recipes come in later updates.
   Hard in one recipe).
 - Save data: save version 39 (`room6` for the room, `kitchen` for stars, dishes and coins today). Every older backup still restores.
 
+## 👯 Cooking together + 🏆 Kitchen prizes (version 1.97)
+- In the 📖 recipe book, tap **👯 Cook together**, pick who is playing (another room or 👤 Guest), then how:
+  - 🤝 **Take turns:** one recipe, a step each. A chip with the buddy's face and name shows whose turn it is, and the spoken
+    line starts with that name.
+  - 🏁 **Cook-off:** the first player makes the whole recipe, then the second makes the same one (with new numbers). A friend
+    tastes both and gives each a different ribbon (Yummiest, Prettiest, Coziest…), so both always win.
+  - Like the other two-player games: +3 coins to each room (not a Guest), 15 a day, and it never changes stars, bests or
+    🍽️ My Dishes. The ✖ on the 👯 banner goes back to cooking alone. Hidden in 🧸 Little mode.
+- 🏆 **A Kitchen prize for every 6 stars** (12 prizes, at 72 stars all is won): a whisk, a chef hat stand, a pancake rug, a blue
+  ribbon, a mini fridge, a cake stand… They go straight into the Kitchen. A bar in the recipe book shows the stars so far and the
+  next prize. Stars won before this version count too (the prizes come when the book opens).
+- 🎁 **Give a dish:** tap a dish in 🍽️ My Dishes, then 🎁 Give and pick a room. They get a copy as a gift in their room (you keep
+  yours). Only between rooms on the same tablet (gift codes can't carry a dish). Not in 🧸 Little mode.
+- 3 new stickers: 👯 Kitchen Team, 🎁 Sharing Chef, 🏆 Prize Chef and 🥄 Golden Spoon (all 12 prizes).
+- Save data: small new fields (the prizes given, the two-player count, dishes given). Every older backup still restores.
+
 ## 🧊 Chef's Choice + 🎨 Messy Kitchen (version 1.96)
 - Tap the **🧊 fridge**: it picks a surprise recipe at about her level, with a twist. 🎲 **Roll again** picks another;
   ▶ **Cook it!** plays it. The twists are just for fun: stars and coins work the same as in the recipe book.
