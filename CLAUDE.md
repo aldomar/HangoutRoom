@@ -319,7 +319,7 @@ rule by hand.
       **Recipe, food and topping ids are saved (in dishes): never rename them.** Every prompt goes through `ctx.say` (20 words, no emoji spoken),
       and each recipe level needs a play-through in the smoke test.
   82. `82-kitchen-challenges.js` (v1.92) the learning puzzles: `KC_MAKERS[id] = {name, lvls, make(r, lvl), ok(pz, lvl)}` (`count order pattern grow tops
-      scoop parts scale words sequence time sort spell money`), `kcMake(id, lvl, r)` (rolls until `ok`; a missing level falls back to the first).
+      scoop parts scale words sequence time sort spell money`; since v1.94 `pot icecream candles`), `kcMake(id, lvl, r)` (rolls until `ok`; a missing level falls back to the first).
       A puzzle is plain data: `k, lvl, shown, say` (30 words, no emoji), `hint` (20 words), and `choices[]` + `answer` (+ `pics[]`) when she picks.
       Cups are counted in quarters (`kcCups`, `kcCupsSay`). Banks: `KC_HOMO` (sound-alikes; a 🐣 question never says the word), `KC_SEQ`, `KC_SPELL`
       (scrambles never make a `WS_NO` word), `KC_STORE`, `KC_SHOP`. A station asks `kcMake` for its puzzle; a new kind of puzzle is a new maker
@@ -330,6 +330,16 @@ rule by hand.
       (`PC_SPOTS`, a 5 × 3 grid, so rows are rows). Pancake toppings join `KC_TOPS` after `KC_TOP_IDS` is made (so the ✨ plate doesn't
       show them). A dish is `f` = 'pancake'/'crispy' per pancake + `c` toppings, drawn by `KC_DISH_ART.pancakes` (80 has `KC_DISH_ART`
       and each recipe's `sample` for the book). With pointer capture a release's target is the svg: read what was touched on pointerdown.
+  84. `84-kitchen-pantry.js` (v1.94) the food of recipes 3-8: ice cream scoops in `KC_FOOD`, pizza `KC_TOPS` (+ `KC_PIZZA_TOP_THINGS`),
+      sandwich `KC_LAYERS`/`KC_FILLINGS`/`kcLayer`, `KC_CAKES`, `KC_COOKIES`/`kcCookie`, more `KC_ICON`s, and `KC_DISH_ART` for sandwich, pizza,
+      soup, cookies and cake (the sundae uses the bowl). **Their ids are saved in dishes: never rename them.**
+  85. `85-kitchen-stations3.js` (v1.94) stations `spread stack slice roll oven words share steps`, `kcQuiz` (a picked answer), `kcClockG`;
+      `kcRid(ctx)` = the recipe on screen. A station that differs per recipe keys a table by it (`KC_SPREAD`, `KC_TIME_FOOD`, `KC_WORD_OF`,
+      `KC_SEQ_OF`), and must only name its own recipe's food (the smoke test checks every prompt).
+  86. `86-kitchen-stations4.js` (v1.94) stations `pot sort blend icecream cutters tray candles` and `kcFracTops` (🍕 🧠 toppings, called by
+      83's tops). The cookies' puzzle is shared by cutters and tray through `ctx.run.cookiePz`. **Every station returns `auto()`** (plays it right
+      through the same code a tap runs; only 🍳 flip has none), used by the smoke test's play-through of every recipe and level.
+      A recipe can give a step its own dot icon (`icons:{peel:'🥕'}`).
   68. `68-undo.js` ↩ Undo (v1.74): `undoArm()` (a copy of the profile just before), `undoShow(u, back)`, `undoDo`, `undoOff`, `undoLeave`
       (called by `show()`), `#undoBar`. Hooked into `tryBuy`, `buyConsumable` (08) and `sendGift` (32). **A new shop must buy through
       `tryBuy`/`buyConsumable`** so it gets Undo; a new way to spend or give coins outside them should call `undoArm`/`undoShow` itself.

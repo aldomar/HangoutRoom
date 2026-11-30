@@ -81,7 +81,7 @@ function kcNext(){
   if(R.st&&R.st.stop) R.st.stop(); R.st=null; clearTimeout(KC.idle);
   R.i++; R.sMiss=0;
   if(R.i>=R.steps.length){kcFinish();return;}
-  $('#kcSteps').innerHTML=R.steps.map((s,i)=>`<i class="${i<R.i?'done':i===R.i?'on':''}" aria-hidden="true">${KC_ICON[s]||'⭐'}</i>`).join('');
+  $('#kcSteps').innerHTML=R.steps.map((s,i)=>`<i class="${i<R.i?'done':i===R.i?'on':''}" aria-hidden="true">${(R.r.icons&&R.r.icons[s])||KC_ICON[s]||'⭐'}</i>`).join('');
   $('#kcStage').innerHTML=''; $('#kcTools').innerHTML=''; $('#kcSay').textContent='';
   const tok=++KC.tok, ctx=kcCtx(R,tok);
   R.st=KC_STATIONS[R.steps[R.i]].start(ctx)||{};
