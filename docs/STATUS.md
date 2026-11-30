@@ -43,6 +43,12 @@ _Last updated: 2026-11-28_
     `90-kitchen-together.js` (`KC.duo` while the book is open; `KC.run.duo` per recipe; `kcDuoFinish` pays through `tgPay` only) and
     `91-kitchen-prizes.js` (`KC_PRIZES`, `kcPrizeCheck` called by `kcBook` and `kcFinish`). Save: `kitchen.prizes`, `duo.kitchen`,
     `stats.dishGifts` (defaults in `normalize()`, no new save version). Next: v1.98 recipe variants.
+  - The owner tested v1.97 ("testing looks good") and agreed the v1.98 plan: the 24 variants as listed in `PLAN.md`, 🧸 Little rooms
+    unlock at 1 / 2 / 3 stars (others 3 / 6 / 9), a picker after the card, and 🧊 Chef's Choice may roll one.
+  - ✅ v1.98 🫐 recipe variants: PR #103 on branch `feature/kitchen-variants`, stacked on `feature/kitchen-together`. New files `92-kitchen-variants.js`
+    and `93-kitchen-variants-art.js`. `kcStart(rid, lvl, order, twist, v)`; `KC.run.v`/`vw`; `kcWant` merges the variant's wants first.
+    Save: a dish's `v`, `kitchen.vars` (defaults in `normalize()`, no new save version). Section 5 is done. Next: v1.99 section 6 polish
+    (narration, sounds, Reduce Motion from the iPad's setting, a check of every station, playtest fixes) + the 🧤 Oven Mitts.
 - **🎁 The children have the app (2026-11-26).** Their first requests are **Phase 16** (`PLAN.md`). Two PRs:
   - ✅ v1.82 💜 Content Pack 6: built, PR open (branch `feature/pack6`, from `main`). New file `74-pack6.js`: 6 coloring pages
     (axolotl, whale shark, dino pup, jellyfish, sea turtle, star pony), the purple Axolotl Plush and the Dino Pup Plush, purple pop-its +

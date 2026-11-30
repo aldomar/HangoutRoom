@@ -232,7 +232,7 @@ KC_STATIONS.bowl={start(ctx){
   const r=ctx.rnd, L=ctx.lvl, pre=ctx.dish.f.slice(), pileId='bowl:'+(ctx.run?ctx.run.seed:'x');
   let need=[], tray=[], inB=[], alive=true, drag=null, fixed=false, shown, spoken, showNeed=L!=='hard', hardWords='';
   // need: [{key, test(foodId), n, label, icon}] - what has to be in the bowl, from the 🥣 count maker (section 82)
-  const W=kcWant(ctx), pz=kcMake('count',L,r,W.fruit?{fruit:W.fruit}:undefined); // 🛎️ an order's fruit (section 87)
+  const W=kcWant(ctx), pz=kcMake('count',L,r,W.fruit?{fruit:W.fruit}:W.pool?{pool:W.pool}:undefined); // 🛎️ an order's fruit (section 87), a variant's fruit (92)
   need=pz.need.map(nd=>({key:nd.key,n:nd.n,col:nd.by==='col'?nd.key:'',label:nd.by==='col'?nd.label:'',
     test:nd.by==='col'?id=>KC_FOOD[id].col===nd.key:id=>id===nd.key,icon:nd.by==='id'?kcFood(nd.key,0,0,0.9):''}));
   tray=pz.tray.map((id,i)=>({id,i,out:false})); shown=pz.shown; spoken=pz.say; hardWords=L==='hard'?pz.hint:'';
@@ -240,8 +240,8 @@ KC_STATIONS.bowl={start(ctx){
   const trayPos=i=>{const per=Math.ceil(tray.length/2), row=i<per?0:1, k=row?i-per:i, n=row?tray.length-per:per;return {x:400+(k-(n-1)/2)*Math.min(84,700/n),y:row?172:76};};
   function bowlG(){
     const all=pre.concat(inB), pile=kcPile(pileId,Math.max(all.length,1));
-    return `<g transform="translate(${KC_BOWL.x} ${KC_BOWL.y}) scale(${KC_BOWL.k})">${kcBowlBack()}`
-      +all.map((id,i)=>kcFood(id,pile[i].x,pile[i].y,0.62,i>=pre.length?` class="kc-bi" data-bi="${i-pre.length}"`:'')).join('')+kcBowlFront()+`</g>`;
+    return `<g transform="translate(${KC_BOWL.x} ${KC_BOWL.y}) scale(${KC_BOWL.k})">${kcBowlBack(kcVes(ctx))}`
+      +all.map((id,i)=>kcFood(id,pile[i].x,pile[i].y,0.62,i>=pre.length?` class="kc-bi" data-bi="${i-pre.length}"`:'')).join('')+kcBowlFront(kcVes(ctx))+`</g>`;
   }
   function draw(){
     const svg=kcSvgIn(ctx,`<rect x="20" y="24" width="760" height="210" rx="26" fill="#ffffff14" stroke="#ffffff30" stroke-width="3"/>`
@@ -314,7 +314,7 @@ KC_STATIONS.plate={start(ctx){
     const all=D.f, pile=kcPile(pileId,Math.max(all.length,1));
     const rimG=rim?rim.map((k,i)=>{const p=kcRimPt(i);return D.rim[i]?kcTop(D.rim[i],p.x,p.y+14,0.7):`<circle class="kc-slot${i===D.rim.length?' next':''}" cx="${p.x}" cy="${p.y+14}" r="8" fill="#ffffff55" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>`;}).join(''):'';
     const svg=kcSvgIn(ctx,`<ellipse cx="400" cy="462" rx="250" ry="26" fill="#00000030"/><g id="kcPlateG" transform="translate(${KC_PLATE.x} ${KC_PLATE.y}) scale(${KC_PLATE.k})">`
-      +kcBowlBack()+all.map((id,i)=>kcFood(id,pile[i].x,pile[i].y,0.62)).join('')+kcBowlFront()+rimG
+      +kcBowlBack(kcVes(ctx))+all.map((id,i)=>kcFood(id,pile[i].x,pile[i].y,0.62)).join('')+kcBowlFront(kcVes(ctx))+rimG
       +D.c.map((t,i)=>`<g class="kc-tp" data-tp="${i}">${kcTop(t.k,t.x,t.y,0.8)}</g>`).join('')+`</g>`,[180,130,440,370]);
     kcPointer(svg,{down:(pt,e)=>{const g=e.target.closest&&e.target.closest('[data-tp]');drag=g?{i:+g.dataset.tp}:null;ctx.touch();},
       move:(pt,e)=>{if(!drag)return;const q=kcPt($('#kcPlateG'),e), t=D.c[drag.i];if(!t)return;t.x=+q.x.toFixed(1);t.y=+q.y.toFixed(1);

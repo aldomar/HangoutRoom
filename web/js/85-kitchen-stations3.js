@@ -22,7 +22,8 @@ const kcBar=(id,f)=>`<div class="pc-bar" aria-hidden="true">${id}<span><i style=
 const KC_SPREAD={sandwich:{base:'bread',col:'#d9385e',em:'🍓',what:'jam',on:'the bread'},pizza:{base:'pizza',col:'#e0443a',em:'🍅',what:'sauce',on:'the pizza'},
   cake:{base:'cake',col:'#ffb3d9',em:'🎂',what:'frosting',on:'the cake'},cookies:{base:'cookie',col:'#ffd1ea',em:'🍪',what:'icing',on:'the cookie'}};
 KC_STATIONS.spread={start(ctx){
-  const S=KC_SPREAD[kcRid(ctx)]||KC_SPREAD.sandwich, L=ctx.lvl, need=L==='easy'?0.7:L==='medium'?0.8:0.88;
+  const S=kcVarSpread(ctx)||KC_SPREAD[kcRid(ctx)]||KC_SPREAD.sandwich, // kcVarSpread: a 🍽️ variant's own spread (section 92)
+    L=ctx.lvl, need=L==='easy'?0.7:L==='medium'?0.8:0.88;
   const round=S.base!=='bread', inside=(x,y)=>round?Math.hypot(x-400,y-250)<168:x>222&&x<578&&y>102&&y<398;
   const cells=[]; for(let x=210;x<=590;x+=20) for(let y=90;y<=410;y+=20) if(inside(x,y)) cells.push({x,y,on:false});
   let alive=true, fixed=false, n=0, buzz=0;
@@ -58,7 +59,8 @@ KC_STATIONS.spread={start(ctx){
 KC_STATIONS.stack={start(ctx){
   const r=ctx.rnd, L=ctx.lvl, cake=kcRid(ctx)==='cake';
   let order, opts, i=0, alive=true, fixed=false;
-  if(cake){const ks=kcShuf(r,Object.keys(KC_CAKES)).slice(0,L==='hard'?4:3);order=ks.map((k,j)=>({k,w:200-j*34}));opts=kcShuf(r,order.map((o,j)=>j));}
+  if(cake){const W=kcWant(ctx), ks=kcShuf(r,Object.keys(KC_CAKES)).slice(0,W.layers||(L==='hard'?4:3)); if(W.cake&&!ks.includes(W.cake)) ks[ks.length-1]=W.cake; // a 🍽️ variant's flavor and layers (92)
+   order=ks.map((k,j)=>({k,w:200-j*34}));opts=kcShuf(r,order.map((o,j)=>j));}
   else{const W=kcWant(ctx), f=kcShuf(r,KC_FILLINGS).slice(0,L==='easy'?2:L==='medium'?3:4);
     if(W.fill&&!f.includes(W.fill)) f[Math.floor(r()*f.length)]=W.fill; // 🛎️ an order's filling (section 87)
    order=['bread'].concat(f,['bread']).map(k=>({k}));

@@ -132,12 +132,14 @@ const KC_RIM_N=8; // spots on the bowl's front rim (the 🧠 Hard pattern)
 const kcRimPt=i=>{const a=Math.PI*(0.92-0.84*i/(KC_RIM_N-1));return {x:+(72*Math.cos(a)).toFixed(1),y:+(-70+18*Math.sin(a)).toFixed(1)};};
 // where fruit sits in the bowl: a small mound over the rim, the same every time for the same dish (seeded by its id)
 function kcPile(id,n){const r=brRand('pile:'+id), out=[];for(let i=0;i<n;i++){const layer=Math.floor(i/9), x=(-58+116*((i*0.618+layer*0.31)%1))*(0.92+0.08*r()), y=-64-(14+12*r())*(1-Math.abs(x)/90)-layer*9;out.push({x:+x.toFixed(1),y:+y.toFixed(1)});}return out;}
-function kcBowlBack(){return `<ellipse cx="0" cy="-70" rx="78" ry="20" fill="#e9ddff" ${kcL(4)}/><ellipse cx="0" cy="-68" rx="68" ry="14" fill="#c9b3ff"/>`;}
-function kcBowlFront(){return `<path d="M-78 -70 Q-74 -10 -36 -4 L-30 0 H30 L36 -4 Q74 -10 78 -70 Q40 -50 0 -50 Q-40 -50 -78 -70Z" fill="#a97cff" ${kcL(4)}/>`
+function kcBowlBack(ves){if(ves&&ves.back)return ves.back();return `<ellipse cx="0" cy="-70" rx="78" ry="20" fill="#e9ddff" ${kcL(4)}/><ellipse cx="0" cy="-68" rx="68" ry="14" fill="#c9b3ff"/>`;}
+function kcBowlFront(ves){if(ves&&ves.front)return ves.front();return `<path d="M-78 -70 Q-74 -10 -36 -4 L-30 0 H30 L36 -4 Q74 -10 78 -70 Q40 -50 0 -50 Q-40 -50 -78 -70Z" fill="#a97cff" ${kcL(4)}/>`
   +`<path d="M-62 -52 Q-56 -26 -34 -18" stroke="#fff" stroke-width="6" opacity=".35" fill="none" stroke-linecap="round"/>`
   +[-40,0,40].map(x=>`<path d="${heartPath(x,-32,6)}" fill="#ffd1ea"/>`).join('');}
 const KC_DISH_ART={}; // recipe id -> d => its dish drawing (standing on y = 0, inside -96 -132 192 140)
+const KC_VAR_ART={}; // a recipe variant's id (a dish's `v`) -> d => its own drawing (section 93, v1.98); ves: a variant's own bowl
 function kcDishG(d){
+  if(d&&typeof d==='object'&&typeof d.v==='string'&&KC_VAR_ART[d.v]) return KC_VAR_ART[d.v](d);
   if(d&&typeof d==='object'&&KC_DISH_ART[d.r]) return KC_DISH_ART[d.r](d);
   d=d&&typeof d==='object'?d:{id:'x',f:['strawberry','banana','kiwi','blueberry','orange','plum'],c:[],rim:[]};
   const f=(Array.isArray(d.f)?d.f:[]).filter(k=>KC_FOOD[k]).slice(0,18), pile=kcPile(d.id||'x',f.length);

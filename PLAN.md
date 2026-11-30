@@ -1628,10 +1628,12 @@ Sections (one PR each unless noted):
      new files `90-kitchen-together.js` (👯 in the recipe book → `tgPick('kitchen')` → 🤝 take turns or 🏁 cook-off; `tgPay` only, never
      stars or dishes; 🎁 Give in the Dish Book) and `91-kitchen-prizes.js` (12 `award:1` prizes, one every 6 stars, placed in the Kitchen).
      Save: `kitchen.prizes`, `duo.kitchen`, `stats.dishGifts`; a gift can carry a `dish`.
-   - ⬜ **v1.98 recipe variants** (owner, 2026-11-28: **3 per recipe, 24 in all**, unlocked by stars on that recipe at 3 / 6 / 9).
-     Each changes the ingredients and the picture. Ideas from the design plan: pancakes blueberry / chocolate chip / smiley face;
-     cookies sugar / gingerbread friends / sprinkle; smoothie & sundae milkshake / rainbow sundae / frozen pops; cake flavors /
-     layers / toppers; a heart pizza.
+   - ✅ **v1.98 recipe variants** (branch `feature/kitchen-variants`, stacked on `feature/kitchen-together`; owner, 2026-11-28: **3 per
+     recipe, 24 in all**, unlocked by stars on that recipe at 3 / 6 / 9; 🧸 Little rooms at 1 / 2 / 3; a picker after tapping the
+     recipe once one is unlocked; 🧊 Chef's Choice may roll one). New files `92-kitchen-variants.js` (the 24, unlocking, the picker,
+     7 new foods) and `93-kitchen-variants-art.js` (6 bowls, 24 dish pictures). A variant changes the food through `kcWant` (the
+     orders' hooks plus `pool`, `things`, `shapes`, `cake`, `layers`), the 🖌️ spread, the bowl and the dish picture.
+     Save: a dish's `v`, `kitchen.vars`. **Section 5 is done.**
 6. **Polish (v1.99):** narration pass, sounds, Reduce Motion, an accessibility check of every station, playtest notes turned into fixes.
    Owner's answers (2026-11-28): Reduce Motion **follows the iPad's setting only** (`prefers-reduced-motion`, no new switch); **no grown-up
    helper character**; and one new style item, 🧤 **Oven Mitts** under Arm Warmers in the Closet.

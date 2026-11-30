@@ -1,6 +1,6 @@
 # Navigation map and rules
 
-_Written 2026-11-27 (navigation review); updated for v1.85 (one end box, pet games back to the pet menu) v1.86 (every Back shows where it goes) and v1.87 (Back mid-round pauses and asks) and v1.91 (the 🍳 Kitchen, with the Backyard behind it) and v1.95 (the 🛎️ order window and the 📅 Daily Special) and v1.96 (🧊 Chef's Choice and 🎨 Messy Kitchen) and v1.97 (👯 cooking together). Keep it up to date when a screen, mode, game or way out is added._
+_Written 2026-11-27 (navigation review); updated for v1.85 (one end box, pet games back to the pet menu) v1.86 (every Back shows where it goes) and v1.87 (Back mid-round pauses and asks) and v1.91 (the 🍳 Kitchen, with the Backyard behind it) and v1.95 (the 🛎️ order window and the 📅 Daily Special) and v1.96 (🧊 Chef's Choice and 🎨 Messy Kitchen) and v1.97 (👯 cooking together) and v1.98 (the 🍽️ recipe variant picker). Keep it up to date when a screen, mode, game or way out is added._
 
 This page answers "how does a child get into each part of the app, and how do they get back out?". It comes from reading
 the code (`show()` in `web/js/09-screens.js`, every Back handler and every end-of-game box), not from the screens alone.
@@ -135,6 +135,7 @@ is the only "go to my room" control.
 | 🛎️ Orders (Kitchen) | The Kitchen's order window | ⬅ 🍳 Kitchen; ▶ Cook it → the recipe with ⬅ 🛎️ Orders | ✔ | – | v1.95. 🔄 Someone else, 🐣 🌟 🧠 tabs. Back mid-recipe: ⏸️ ⬅ 🛎️ Orders / ▶ Keep playing. End box: ⬅ 🍳 Kitchen / 🍽️ Put it out / 🛎️ Next order |
 | 📅 Today's Special (Kitchen) | The 📅 card at the top of 📖 Recipes | ⬅ 📖 Recipes; ▶ Cook it → the recipe with ⬅ 📖 Recipes | ✔ (on Easy) | – | v1.95. No tabs (the room's level). End box: ⬅ 📖 Recipes / 🍽️ Put it out / 🔁 Again |
 | 🧊 Chef's Choice (Kitchen) | The Kitchen's fridge | ⬅ 🍳 Kitchen; ▶ Cook it → the recipe with ⬅ 🧊 Chef's Choice | ✔ (always Easy) | – | v1.96. 🎲 Roll again. Back mid-recipe: ⏸️ ⬅ 🧊 Chef's Choice / ▶ Keep playing. End box: ⬅ 🍳 Kitchen / 🍽️ Put it out / 🎲 Another. 🤫 adds a first and a last step |
+| 🍽️ Which way? (Kitchen) | A recipe card in 📖 Recipes, once one of its new ways is unlocked | ✖ Close (stays in the book); a way → the recipe with ⬅ 📖 Recipes | ✔ (on Easy) | – | v1.98. ⭐ Classic + 3 new ways; a 🔒 one only says it needs more stars. Before any is unlocked the recipe starts at once. 🔁 Again keeps the way |
 | 👯 Cooking together (Kitchen) | 👯 Cook together in 📖 Recipes → who box → 🤝 / 🏁 box | ✖ on the 👯 banner (back to cooking alone); ⬅ 🍳 Kitchen ends it too | hidden | – | v1.97. 🤝 end box: ⬅ 📖 Recipes / 🍽️ Put it out / 🔁 Again. 🏁 after player 1: ⬅ 📖 Recipes / ▶ player 2's name; after player 2: ⬅ 📖 Recipes / 🔁 Again. Back mid-recipe asks like any recipe. 🎁 Give: My Dishes → a dish → 🎁 Give → who → ✔ Give it! (✖ No) |
 | 🎨 Messy Kitchen (Kitchen) | The Kitchen's stove | ⬅ 🍳 Kitchen | ✔ | – | v1.96. Pick a base, add food, ✔ Serve. Back with an unserved dish: ⏸️ ⬅ 🍳 Kitchen / ▶ Keep playing (nothing made: leaves at once). End box: ⬅ 🍳 Kitchen / 🔁 Again |
 | 🧸 Play | 🧸 button; the desk in Little mode | Toy → ⬅ 🖍️ Pictures / ⬅ 🧸 Play → ⬅ + room | ✔ | – | No end (by design) |

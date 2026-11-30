@@ -1109,7 +1109,7 @@ let ok=0,bad=0; function check(name,cond,extra){if(cond){ok++;console.log('  ok 
 
   console.log('Sticker Book (v1.18)');
   await ev(`closeModal();P().easy=false;show('room');goRoom(1);applyEasy()`); await sleep(500);
-  check('162 stickers on 8 pages (4 for 👯 together, 🎁 dish gifts and 🏆 prizes since v1.97, 2 for 🧊 Chef\'s Choice and 🎨 Messy Kitchen since v1.96, 2 for 🛎️ orders since v1.95, 2 for the Kitchen since v1.91, 2 for Word Search since v1.90, 3 for Pack 6 since v1.82, 1 for 🪜 the Basement since v1.79, 2 for 🛠️ the level maker since v1.78, 1 for 🎯 the Derby since v1.62, 1 for 🧤 Catch since v1.61, 3 for the Ball Field since v1.60, 3 for Pack 5 since v1.58, 4 for the pet since v1.19, 4 for Pack 2 since v1.21, 2 for the Backyard since v1.23, 3 for the keeper since v1.24, 4 for Brain Games since v1.25, 4 for songs since v1.26, 2 for looks since v1.27, 2 for gifts and layouts since v1.28, 1 for big dreams since v1.29, 1 for snapshots since v1.30, 2 for Brain Games 3 since v1.33, 2 for Brain Games 4 since v1.34, 4 for Pack 3 since v1.35, 4 for Pack 4 since v1.36, 3 for Extras since v1.37, 1 for the Music Maker since v1.38, 1 for the Studio since v1.40, 6 on the Friends page since v1.41, 3 more for playing together since v1.42, 3 for Free Play since v1.43, 6 on the 🧸 Play page since v1.46, 3 for the Dance Maker since v1.47, 4 for the Garden since v1.48, 3 for I Spy since v1.49, 3 for new things to buy since v1.50, 3 for the Runway since v1.51, 3 for the Stage Jam since v1.52, 3 for Trick Shots since v1.53, 4 for pet play since v1.54, 3 for pet walks since v1.55), ids all different, 6 or more per page', await ev(`STICKERS.length===162&&new Set(STICKERS.map(s=>s.id)).size===162&&Object.keys(STK_PAGES).length===8&&Object.keys(STK_PAGES).every(k=>STICKERS.filter(s=>s.page===k).length>=6)`));
+  check('164 stickers on 8 pages (2 for 🍽️ recipe variants since v1.98, 4 for 👯 together, 🎁 dish gifts and 🏆 prizes since v1.97, 2 for 🧊 Chef\'s Choice and 🎨 Messy Kitchen since v1.96, 2 for 🛎️ orders since v1.95, 2 for the Kitchen since v1.91, 2 for Word Search since v1.90, 3 for Pack 6 since v1.82, 1 for 🪜 the Basement since v1.79, 2 for 🛠️ the level maker since v1.78, 1 for 🎯 the Derby since v1.62, 1 for 🧤 Catch since v1.61, 3 for the Ball Field since v1.60, 3 for Pack 5 since v1.58, 4 for the pet since v1.19, 4 for Pack 2 since v1.21, 2 for the Backyard since v1.23, 3 for the keeper since v1.24, 4 for Brain Games since v1.25, 4 for songs since v1.26, 2 for looks since v1.27, 2 for gifts and layouts since v1.28, 1 for big dreams since v1.29, 1 for snapshots since v1.30, 2 for Brain Games 3 since v1.33, 2 for Brain Games 4 since v1.34, 4 for Pack 3 since v1.35, 4 for Pack 4 since v1.36, 3 for Extras since v1.37, 1 for the Music Maker since v1.38, 1 for the Studio since v1.40, 6 on the Friends page since v1.41, 3 more for playing together since v1.42, 3 for Free Play since v1.43, 6 on the 🧸 Play page since v1.46, 3 for the Dance Maker since v1.47, 4 for the Garden since v1.48, 3 for I Spy since v1.49, 3 for new things to buy since v1.50, 3 for the Runway since v1.51, 3 for the Stage Jam since v1.52, 3 for Trick Shots since v1.53, 4 for pet play since v1.54, 3 for pet walks since v1.55), ids all different, 6 or more per page', await ev(`STICKERS.length===164&&new Set(STICKERS.map(s=>s.id)).size===164&&Object.keys(STK_PAGES).length===8&&Object.keys(STK_PAGES).every(k=>STICKERS.filter(s=>s.page===k).length>=6)`));
   check('every sticker draws and can measure progress', await ev(`STICKERS.every(s=>STK_SHAPES[s.shape]&&/<svg[^>]*>.*<path/.test(stickerSVG(s))&&Number.isFinite(stkHave(P(),s))&&stkNeed(s)>0)`));
   check('stickers are given only through the book code (none yet while paused)', await ev(`P().stickers.length===0`));
   const sk0=await ev('P().coins'), skWant=await ev(`STICKERS.filter(s=>stkDone(P(),s)).length`);
@@ -7412,7 +7412,7 @@ let ok=0,bad=0; function check(name,cond,extra){if(cond){ok++;console.log('  ok 
     // 🤝 take turns
     const s0=await snap(), c0=await ev('P().coins'), q0=await ev(`DB.profiles.find(x=>x.id===_kcPal).coins`);
     await ev(`KC_TEST_SEED='v197-coop';P().kitchen.level='medium';kcBook()`); await sleep(100);
-    await tapSel('#kcBook [data-rcp="fruit"]'); await sleep(250);
+    await tapSel('#kcBook [data-rcp="fruit"]'); await sleep(250); await ev(`(b=>b&&b.click())(document.querySelector('#modal [data-var="fruit:"]'))`); await sleep(250); // ⭐ Classic if the 🍽️ picker opens (v1.98)
     await shot('KC9-turn');
     { const o={seen:[]}; await playAll(o);
       const want=o.seen.map((s,i)=>i%2?pal:me);
@@ -7429,7 +7429,7 @@ let ok=0,bad=0; function check(name,cond,extra){if(cond){ok++;console.log('  ok 
     check('✖ on the banner stops cooking together', await ev(`!KC.duo&&!!document.querySelector('#kcDuoBtn')&&!!document.querySelector('#kcBook .kc-special')`));
     await ev(`TG.p2=_kcPal;kcDuoMode()`); await sleep(150); await tapSel('#modal [data-duom="off"]'); await sleep(150);
     await ev(`KC_TEST_SEED='v197-off';P().kitchen.level='easy';kcBook()`); await sleep(100);
-    await tapSel('#kcBook [data-rcp="pancakes"]'); await sleep(250);
+    await tapSel('#kcBook [data-rcp="pancakes"]'); await sleep(250); await ev(`(b=>b&&b.click())(document.querySelector('#modal [data-var="pancakes:"]'))`); await sleep(250); // ⭐ Classic if the 🍽️ picker opens (v1.98)
     { const o={seen:[]}; await playAll(o);
       check(`🏁 cook-off: ${me} cooks the whole recipe first (every step is theirs)`, !o.stuck&&o.turns.every(t=>t.includes(me)), o.turns);
       check('…then the box says it is the other player\'s turn, with ▶ and their name', await ev(`endBoxOpen()&&/is done/.test(document.querySelector('#modal').textContent)&&document.querySelector('#modalBtns .nav-go').textContent.includes(${JSON.stringify(pal)})`)); }
@@ -7493,6 +7493,138 @@ let ok=0,bad=0; function check(name,cond,extra){if(cond){ok++;console.log('  ok 
     await ev(`KC_TEST_SEED=null;KC.duo=null;closeModal();kcStop();show('room')`);
     check('Gift Story: v1.97 cooking together', await ev(`(g=>!!g&&g.news.length>=2)(GIFT_TIMELINE.find(g=>g.v==='1.97'))`));
     await ev(`closeModal();{const o=JSON.parse(window._kcSaved),p=P();setBand(p,o.band);p.coins=o.coins;p.little.lock=o.lock;}LOCK.open='';TG.p2=null;save();applyEasy();roomNo=1;show('room')`);
+  }
+  console.log('Kitchen: 🍽️ recipe variants (v1.98)');
+  {
+    await ev(`closeModal();stkPaused=true;window._kcSaved=JSON.stringify({band:P().band,coins:P().coins,lock:P().little.lock,stars:P().kitchen.stars});setBand(P(),'normal');P().little.lock=false;LOCK.open='';P().kitchen.level='easy';KC.duo=null;TG.p2=null;
+      P().kitchen.stars={};P().kitchen.vars=[];save();applyEasy();goRoom(6);show('room')`); await sleep(150);
+    const at=async sel=>ev(`(e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};})(document.querySelector(${JSON.stringify(sel)}))`);
+    const tap=async(x,y)=>{await mouse('mousePressed',x,y);await mouse('mouseReleased',x,y);};
+    const tapSel=async sel=>{const c=await at(sel);if(c)await tap(c.x,c.y);return c;};
+    const svgAt=async(x,y)=>ev(`(()=>{const s=document.querySelector('#kcStage svg'),p=new DOMPoint(${x},${y}).matrixTransform(s.getScreenCTM());return {x:p.x,y:p.y};})()`);
+    const tapSvg=async(x,y)=>{const p=await svgAt(x,y);await tap(p.x,p.y);};
+    const step=()=>ev(`KC.run&&!KC.run.done?KC.run.steps[KC.run.i]:''`);
+    const lineOk=t=>!!t&&t.split(/\s+/).length<=20&&!/\p{Extended_Pictographic}/u.test(t);
+    const xmlOk=x=>`new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">'+(${x})+'</svg>','image/svg+xml').getElementsByTagName('parsererror').length===0`;
+    const playAll=async o=>{
+      for(let n=0;n<14;n++){
+        const s=await step(); if(!s) break; o.seen.push(s);
+        if(s==='flip'){
+          for(let k=0;k<600&&await step()==='flip';k++){
+            const c=await ev(`(()=>{if(!KC.run||!KC.run.st||!KC.run.st.zone)return null;const z=KC.run.st.zone;return ((KC.run&&KC.run.st&&KC.run.st.cakes)?KC.run.st.cakes():[]).find(c=>c.on&&c.v>=z[0]+0.03&&c.v<=Math.min(z[1],1.1)-0.03)||null;})()`);
+            if(c){await tapSvg(c.x,c.y-4);await sleep(120);} else await sleep(50);
+          }
+          continue;
+        }
+        o.lines.push(await ev('KC.line'));
+        const i0=await ev('KC.run.i');
+        await ev(`KC.run.st.auto()`);
+        let k=0; while(k++<90&&await ev(`!!KC.run&&!KC.run.done&&KC.run.i===${i0}`)) await sleep(100);
+        if(await ev(`!!KC.run&&!KC.run.done&&KC.run.i===${i0}`)){o.stuck=s;break;}
+      }
+      await sleep(300);
+    };
+
+    check('🍽️ 24 variants: 3 for each of the 8 recipes, ids all different, each with its own drawing', await ev(`KC_RECIPES.every(r=>KC_VARIANTS[r.id]&&KC_VARIANTS[r.id].length===3)&&KC_VAR_IDS.length===24&&new Set(KC_VAR_IDS).size===24&&KC_VAR_IDS.every(v=>KC_VAR_ART[v])`));
+    check('…names and spoken names: no emoji in what is said, a picture for each', await ev(`KC_VAR_IDS.map(v=>KC_VAR_OF[v]).every(V=>V.icon&&V.name&&!/\\p{Extended_Pictographic}/u.test(V.say)&&(V.a===''||V.a==='a ')&&(!V.ves||KC_VES[V.ves]))`));
+    check('…every sample dish draws as valid XML (in the book, the room and a gift)', await ev(`KC_VAR_IDS.every(v=>{const d=kcVarSample(KC_VAR_OF[v]);return ${xmlOk('kcDishG(d)')}&&${xmlOk('DECOR.dish.d({dish:d})')};})&&Object.keys(KC_VES).every(k=>${xmlOk('KC_VES[k].back()+KC_VES[k].front()')})`));
+    check('…a dish with no food or an unknown variant still draws (the classic picture)', await ev(`${xmlOk("KC_VAR_IDS.map(v=>kcDishG({id:'z',r:KC_VAR_OF[v].rid,v,f:[],c:[],rim:[]})).join('')")}&&kcDishG({id:'z',r:'pizza',v:'nope',f:[],c:[],rim:[]})===kcDishG({id:'z',r:'pizza',f:[],c:[],rim:[]})`));
+    check('…the new foods never show up in the 🗂️ sorting game (300 seeds × 3 levels)', await ev(`(()=>{for(let i=0;i<300;i++)for(const L of KC_LVLS){const z=kcMake('sort',L,brRand('vs'+i));if(z.items.some(t=>KC_FOOD[t.id]&&KC_FOOD[t.id].noSort))return false;}return true;})()`));
+    check('…a variant\'s fruit: the 🥣 count puzzle uses only its fruit, and passes its rules (300 seeds × 3 levels × 3 bowls)', await ev(`(()=>{for(const V of KC_VARIANTS.fruit)for(const L of KC_LVLS)for(let i=0;i<300;i++){const z=kcMake('count',L,brRand('vp'+i),{pool:V.want.pool});
+      if(!z||!KC_MAKERS.count.ok(z,L)||!z.need.every(n=>n.by==='id'&&V.want.pool.includes(n.key))||!z.tray.every(k=>V.want.pool.includes(k)||KC_FOOD[k].kind==='veg'))return V.id+L+i;}return true;})()`)===true);
+
+    // 🔒 before any stars: a recipe starts at once, the strip on each card is faded
+    await ev(`show('kitchen');kcBook()`); await sleep(150);
+    check('📖 every recipe card shows its 3 new ways, faded while locked', await ev(`document.querySelectorAll('#kcBook .kc-rcp .kc-vars').length===8&&document.querySelectorAll('#kcBook .kc-vars i.on').length===0`));
+    await tapSel('#kcBook [data-rcp="fruit"]'); await sleep(250);
+    check('…with no stars, tapping a recipe starts it straight away (no picker)', await ev(`KC.view==='play'&&KC.run&&KC.run.v===null&&$('#modal').classList.contains('hidden')`));
+    await ev(`kcStop();kcBook()`); await sleep(100);
+    // 3 stars on a recipe: the first one opens
+    await ev(`P().kitchen.stars={pancakes:{easy:3,medium:0,hard:0}};save();kcBook()`); await sleep(150);
+    check('⭐ 3 stars on 🥞: its first new way lights up on the card', await ev(`[...document.querySelectorAll('#kcBook [data-rcp="pancakes"] .kc-vars i')].map(i=>i.classList.contains('on')).join()==='true,false,false'`));
+    await tapSel('#kcBook [data-rcp="pancakes"]'); await sleep(250);
+    { const r=await ev(`({open:[...document.querySelectorAll('#modal .kc-vbtn.on')].map(b=>b.dataset.var),lock:[...document.querySelectorAll('#modal .kc-vbtn.lock')].map(b=>b.querySelector('.kc-vneed').textContent),line:KC.line})`);
+      check('…tapping 🥞 opens the picker: ⭐ Classic and 🫐 Blueberry, the other two 🔒 with stars to go (3 / 6, 3 / 9)', JSON.stringify(r.open)===JSON.stringify(['pancakes:','pancakes:pcBlue'])&&r.lock.join('|')==='⭐ 3 / 6|⭐ 3 / 9', r); }
+    check('…big buttons (48 px or more), and it says what to do', await ev(`[...document.querySelectorAll('#modal .kc-vbtn')].every(b=>b.getBoundingClientRect().height>=48&&b.getBoundingClientRect().width>=48)`)&&lineOk(await ev('SPK_FIXED.kcVarPick')));
+    await shot('KC10-picker');
+    await tapSel('#modal .kc-vbtn.lock'); await sleep(150);
+    check('…a locked one does nothing but say "more stars"', await ev(`!$('#modal').classList.contains('hidden')&&!KC.run`));
+    await tapSel('#modal [data-var="pancakes:pcBlue"]'); await sleep(250);
+    check('…🫐 Blueberry Pancakes starts: its own title, and the toppings are blueberries', await ev(`KC.view==='play'&&KC.run.v==='pcBlue'&&/Blueberry Pancakes/.test(document.querySelector('#kcTitle').textContent)&&kcWant({run:KC.run}).top==='blueberry'`));
+    await ev(`kcStop();kcBook()`); await sleep(100);
+    check('🧸 a Little room unlocks at 1 / 2 / 3 stars (it plays Easy only)', await ev(`(()=>{const p=P();setBand(p,'little');const V=KC_VARIANTS.cake;p.kitchen.stars.cake={easy:2,medium:0,hard:0};const a=V.map(v=>kcVarOpen(p,v)).join();setBand(p,'normal');p.little.lock=false;const b=V.map(v=>kcVarOpen(p,v)).join();delete p.kitchen.stars.cake;return a==='true,true,false'&&b==='false,false,false';})()`));
+
+    // play every variant (each at one level, so every recipe's three are played on 🐣, 🌟 and 🧠)
+    await ev(`(()=>{const p=P();KC_RECIPES.forEach(r=>{p.kitchen.stars[r.id]={easy:3,medium:3,hard:3};});save();})()`);
+    const runs={}, said=[], KC_LVLS_T=['easy','medium','hard'];
+    for(const v of await ev('KC_VAR_IDS')){
+      const V=await ev(`(V=>({rid:V.rid,i:V.i,want:V.want}))(KC_VAR_OF['${v}'])`), lvl=KC_LVLS_T[V.i];
+      await ev(`closeModal();KC_TEST_SEED='v198-${v}';kcStart('${V.rid}','${lvl}',null,null,'${v}')`); await sleep(250);
+      const o={seen:[],lines:[]}; await playAll(o);
+      o.dish=await ev(`(d=>d&&d.v==='${v}'&&d.lv==='${lvl}'?d:null)(P().kitchen.dishes.slice(-1)[0])`);
+      o.xml=!!o.dish&&await ev(`(d=>${xmlOk('kcDishG(d)')}&&${xmlOk('DECOR.dish.d({dish:d})')})(P().kitchen.dishes.slice(-1)[0])`);
+      o.end=await ev(`endBoxOpen()&&document.querySelector('#modal').textContent.includes(KC_VAR_OF['${v}'].name)`);
+      o.miss=await ev('KC.run?KC.run.miss:-1'); o.want=V.want; o.lvl=lvl;
+      o.lines.forEach(l=>said.push([v,l]));
+      runs[v]=o;
+      if(V.i===1) await shot(`KC10-${v}-end`);
+      await sleep(400); await ev(`(b=>b&&b.click())(document.querySelector('#modalBtns .nav-back'))`); await sleep(120);
+    }
+    const R=Object.entries(runs);
+    check('every variant plays right through (24 recipes, no misses), with its name on the end box', R.every(([v,o])=>!o.stuck&&o.miss===0&&o.end&&o.seen.length>0), R.filter(([v,o])=>o.stuck||o.miss||!o.end).map(([v,o])=>[v,o.lvl,o.stuck,o.miss,o.end]));
+    check('…each dish remembers its variant and draws as valid XML', R.every(([v,o])=>o.dish&&o.xml), R.filter(([v,o])=>!o.dish||!o.xml).map(([v])=>v));
+    check('…every prompt is spoken cleanly (no emoji, 20 words at most)', said.every(([v,l])=>lineOk(l)), said.filter(([v,l])=>!lineOk(l)));
+    const D=v=>(runs[v]&&runs[v].dish)||{f:[],c:[]}, prep=['apple','pear','peach','banana'];
+    check('🥗 the fruit variants: only their own fruit goes in the bowl', ['berryBowl','tropical','melonBasket'].every(v=>{const p=runs[v].want.pool, f=D(v).f;return f.some(k=>p.includes(k))&&f.every(k=>p.includes(k)||prep.includes(k));}), ['berryBowl','tropical','melonBasket'].map(v=>D(v).f));
+    check('🥞 the pancakes: their own topping on top', ['pcBlue','pcChip','pcSmile'].every(v=>D(v).c.length&&D(v).c.every(t=>t.k===runs[v].want.top)), ['pcBlue','pcChip','pcSmile'].map(v=>D(v).c.map(t=>t.k)));
+    check('🥪 the sandwiches: their own filling inside', ['grilled','club','bear'].every(v=>D(v).f.includes(runs[v].want.fill)), ['grilled','club','bear'].map(v=>D(v).f));
+    check('🍕 the pizzas: their own topping on it', ['heartPizza','veggiePizza','sunPizza'].every(v=>D(v).c.some(t=>t.k===runs[v].want.top)), ['heartPizza','veggiePizza','sunPizza'].map(v=>D(v).c.map(t=>t.k)));
+    check('🍲 the soups: their own vegetable in the pot', ['tomatoSoup','pumpkinSoup','noodleSoup'].every(v=>D(v).f.includes(runs[v].want.veg)), ['tomatoSoup','pumpkinSoup','noodleSoup'].map(v=>D(v).f));
+    check('🍪 the gingerbread friends are all gingerbread friends', D('gingerFriends').f.length>0&&D('gingerFriends').f.every(k=>k==='ginger'), D('gingerFriends').f);
+    check('🍨 the sundae bar: their own flavor in it', ['shake','rainbowSundae','pops'].every(v=>D(v).f.includes(runs[v].want.ice)), ['shake','rainbowSundae','pops'].map(v=>D(v).f));
+    check('🎂 the cakes: candles on top (the Tall Tower 🌟 has 4 layers with chocolate)', ['berryCake','tower','topper'].every(v=>D(v).f.includes('candle'))&&D('tower').f.filter(k=>['vanilla','choc','berry','lemon'].includes(k)).length===4&&D('tower').f.includes('choc'), ['berryCake','tower','topper'].map(v=>D(v).f));
+    check('🖌️ the spreads say their own word (butter, honey, pesto)', Object.entries({grilled:'butter',bear:'honey',veggiePizza:'pesto'}).every(([v,w0])=>said.some(([w,l])=>w===v&&l.toLowerCase().includes(w0))), said.filter(([v,l])=>/spread/i.test(l)).map(x=>x.join(': ')));
+    check('…and the variants list grows as she makes them (all 24)', await ev(`P().kitchen.vars.length===24&&KC_VAR_IDS.every(v=>P().kitchen.vars.includes(v))`));
+
+    // ⭐ unlocking on the end box
+    await ev(`P().kitchen.stars.soup={easy:3,medium:2,hard:0};save();KC_TEST_SEED='v198-unlock';kcStart('soup','medium')`); await sleep(250);
+    { const o={seen:[],lines:[]}; await playAll(o);
+      check('🔓 the star that reaches 6 shows "New way to make it" with 🎃 Pumpkin Soup on the end box', !o.stuck&&await ev(`endBoxOpen()&&/Pumpkin Soup/.test((document.querySelector('#modal .kc-vunlock')||{}).textContent||'')`)); }
+    await shot('KC10-unlock');
+    await ev(`closeModal()`);
+    // 🔁 Again keeps the variant; 🍽️ My Dishes and the room show it
+    await ev(`KC_TEST_SEED='v198-again';kcStart('cookies','easy',null,null,'sprinkleCookies')`); await sleep(250);
+    { const o={seen:[],lines:[]}; await playAll(o); }
+    await sleep(600); await ev(`[...document.querySelectorAll('#modalBtns button')].find(b=>/Again/.test(b.textContent)).click()`); await sleep(250);
+    check('🔁 Again makes the same new way again', await ev(`KC.run&&KC.run.v==='sprinkleCookies'`));
+    await ev(`kcStop();kcDishes()`); await sleep(150);
+    check('🍽️ My Dishes shows each dish with its own icon and name', await ev(`(b=>!!b&&b.getAttribute('aria-label')==='Sprinkle Cookies'&&b.textContent.includes('🎊'))(document.querySelector('#kcDishes [data-dish]'))`));
+    await shot('KC10-dishes');
+    { const r=await ev(`(()=>{const p=P(),d=p.kitchen.dishes.slice(-1)[0],n=curRoom(p).items.length;kcPutOut(d);const it=curRoom(p).items.slice(-1)[0];const ok=it.dish.v===d.v&&${xmlOk('DECOR.dish.d(it)')};curRoom(p).items.pop();save();closeModal();return ok;})()`);
+      check('…🍽️ Put it out keeps the variant in the room', r); }
+    // 🧊 Chef's Choice
+    { const r=await ev(`(()=>{const p=P(),got=new Set();let classic=0;KC.rolls=0;KC.choice=null;for(let i=0;i<120;i++){const c=kcChoiceMake(p);KC.choice=c;if(c.v){if(!kcVarGet(c.rid,c.v)||!kcVarOpen(p,KC_VAR_OF[c.v]))return 'bad';got.add(c.v);}else classic++;}
+        const sv=p.kitchen.stars;p.kitchen.stars={};let none=true;for(let i=0;i<40;i++){if(kcChoiceMake(p).v)none=false;}p.kitchen.stars=sv;return {n:got.size,classic,none};})()`);
+      check('🧊 Chef\'s Choice sometimes rolls one of her unlocked new ways (and never a locked one)', r&&r.n>=8&&r.classic>=20&&r.none, r); }
+    await ev(`KC.choice={rid:'pizza',lvl:'easy',twist:'silly',v:'heartPizza'};kcChoiceView(false)`); await sleep(150);
+    check('…its card shows the new way\'s name and picture, and says it', await ev(`/Heart Pizza/.test(document.querySelector('#kcBook .kc-oname').textContent)&&/heart pizza/i.test(kcChoiceLine(KC.choice))`)&&lineOk(await ev('kcChoiceLine(KC.choice)')));
+    await tapSel('#kcChCook'); await sleep(250);
+    check('…▶ Cook it plays it with the twist', await ev(`KC.run&&KC.run.v==='heartPizza'&&KC.run.twist==='silly'`));
+    await ev(`kcStop();KC.choice=null`);
+    // 🛎️ orders stay classic
+    check('🛎️ an order is always the classic recipe', await ev(`(()=>{kcStart('pancakes','easy',kcOrderMake(P(),false),null,'pcChip');const ok=KC.run.v===null;kcStop();return ok;})()`));
+    check('an old save: no variants made yet; a dish with a variant survives a reload', await ev(`(()=>{const q=JSON.parse(JSON.stringify(P()));delete q.kitchen.vars;q.kitchen.dishes=[{id:'a',r:'cake',v:'tower',lv:'easy',f:['choc'],c:[],rim:[],at:1}];normalize(q);return Array.isArray(q.kitchen.vars)&&q.kitchen.vars.length===0&&q.kitchen.dishes[0].v==='tower';})()`));
+
+    // 📱 an upright phone
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true}); await sleep(250);
+    await ev(`closeModal();show('kitchen');kcBook()`); await sleep(200); await shot('KC10-phone-book');
+    await ev(`kcVarPick(P(),kcRecipe('sundae'))`); await sleep(200); await shot('KC10-phone-picker');
+    { const bad=await ev(`[...document.querySelectorAll('#modal .kc-vbtn,#modalBtns button')].filter(b=>{const r=b.getBoundingClientRect();return !(r.height>=48&&r.width>=48&&r.right<=391&&r.left>=-1&&r.bottom<=845);}).map(b=>b.dataset.var||b.textContent)`);
+      check('📱 390 px phone: the picker\'s 4 buttons fit, 48 px or more', bad.length===0, bad); }
+    await send('Emulation.setDeviceMetricsOverride',{width:1180,height:820,deviceScaleFactor:1,mobile:false}); await sleep(200);
+    check('stickers: 🫐 New Way Chef and 📚 Recipe Explorer (all 24)', await ev(`['chefVar','chefVarAll'].every(id=>(s=>!!s&&s.have(P())>=s.need)(STICKERS.find(s=>s.id===id)))`));
+    check('Gift Story: v1.98 new ways to cook', await ev(`(g=>!!g&&g.news.length>=2)(GIFT_TIMELINE.find(g=>g.v==='1.98'))`));
+    await ev(`KC_TEST_SEED=null;closeModal();kcStop();{const o=JSON.parse(window._kcSaved),p=P();setBand(p,o.band);p.coins=o.coins;p.little.lock=o.lock;p.kitchen.stars=o.stars;}LOCK.open='';save();applyEasy();roomNo=1;show('room')`);
   }
   console.log(`\n${ok} passed, ${bad} failed`);
   console.log(errors.length?'CONSOLE ERRORS:\n'+errors.join('\n'):'No console errors');

@@ -250,7 +250,9 @@ const GIFT_TIMELINE=[
   {v:'1.96',d:'2026-12-16',i:'🧊',n:"Chef's Choice",why:'The fridge picks a surprise recipe, and the stove is for messy cooking!',
     news:["🧊 Chef's Choice: a surprise recipe with a silly twist",'🌈 Silly colors, ⏱️ a stopwatch or 🤫 a secret ingredient','🎨 Messy Kitchen at the stove: invent any dish you like']},
   {v:'1.97',d:'2026-12-17',i:'👯',n:'Cooking Together',why:'Cook with a friend, win prizes for your stars, and share your dishes!',
-    news:['👯 Take turns on a recipe, or have a 🏁 cook-off','🏆 A Kitchen prize for every 6 stars','🎁 Give a dish from My Dishes to another room']}
+    news:['👯 Take turns on a recipe, or have a 🏁 cook-off','🏆 A Kitchen prize for every 6 stars','🎁 Give a dish from My Dishes to another room']},
+  {v:'1.98',d:'2026-12-18',i:'🫐',n:'New Ways to Cook',why:'Every recipe has 3 new ways to make it, unlocked with stars!',
+    news:['🫐 24 new ways to cook: blueberry pancakes, heart pizza, a milkshake…','⭐ Stars on a recipe unlock its new ways','🍽️ Tap a recipe to pick Classic or a new way']}
 ];
 
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];

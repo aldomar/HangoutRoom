@@ -59,18 +59,18 @@ function kcDuoSay(R,spoken){
 
 /* ---------- the end of a two-player recipe ---------- */
 function kcDuoFinish(p,R){
-  const d=R.duo, D=KC.duo||d, dish={id:uid(),r:R.r.id,lv:R.lvl,f:R.dish.f.slice(0,18),c:R.dish.c.slice(0,16),rim:R.dish.rim.slice(0,KC_RIM_N),at:Date.now()};
+  const d=R.duo, D=KC.duo||d, dish={id:uid(),r:R.r.id,lv:R.lvl,f:R.dish.f.slice(0,18),c:R.dish.c.slice(0,16),rim:R.dish.rim.slice(0,KC_RIM_N),at:Date.now(),...(R.v?{v:R.v}:{})};
   const stars=kcStarsFor(R.lvl,R.miss), pic=x=>`<svg viewBox="-96 -132 192 140" aria-hidden="true">${kcDishG(x)}</svg>`;
   const st=n=>`<div class="kc-endst">${[1,2,3].map(k=>`<i class="${n>=k?'on':''}">⭐</i>`).join('')}</div>`;
   SFX.cheer();
   if(d.mode==='coop'){
     const pay=tgPay(d.players,'kitchen');
-    KC.line=`Great teamwork, ${d.players[0].name} and ${d.players[1].name}! You made a ${R.r.say} together!`;
-    endBox({title:`🤝 ${esc(R.r.name)}`,
+    KC.line=`Great teamwork, ${d.players[0].name} and ${d.players[1].name}! You made ${kcRunSay(R)} together!`;
+    endBox({title:`🤝 ${esc(kcRunName(R))}`,
       body:`<div class="kc-end">${pic(dish)}${st(stars)}<div class="kc-duoend">${tgFace(d.players[0])}<span>🤝</span>${tgFace(d.players[1])}</div>`
         +`<p class="kc-fact">Great teamwork, you two! 🎉</p>${pay}</div>`,
       back:{to:'recipes',on:kcBook},mid:[{text:'🍽️ Put it out',on:()=>{kcPutOut(dish);kcBook();}}],
-      go:{text:'🔁 Again',on:()=>kcStart(R.r.id,R.lvl)}});
+      go:{text:'🔁 Again',on:()=>kcStart(R.r.id,R.lvl,null,null,R.v)}});
     tell(KC.line); return;
   }
   // 🏁 cook-off
@@ -81,7 +81,7 @@ function kcDuoFinish(p,R){
     endBox({title:`🏁 ${esc(kcDuoName(D,0))} is done!`,
       body:`<div class="kc-end">${pic(dish)}${st(stars)}<p class="kc-fact">Now it's ${tgFace(D.players[1])} <b>${esc(n2)}</b>'s turn! Same recipe, new numbers.</p></div>`,
       back:{to:'recipes',on:()=>{D.round=0;D.res=[];kcBook();}},
-      go:{text:`▶ ${esc(n2)}`,on:()=>{D.round=1;kcStart(R.r.id,R.lvl);}}});
+      go:{text:`▶ ${esc(n2)}`,on:()=>{D.round=1;kcStart(R.r.id,R.lvl,null,null,R.v);}}});
     tell(KC.line); return;
   }
   const rr=brRand(R.seed+':judge'), who=kcPick(rr,KC_CUST_IDS), C=kcCust(who), T=kcShuf(rr,KC_DUO_TITLES).slice(0,2), pay=tgPay(D.players,'kitchen');
@@ -91,7 +91,7 @@ function kcDuoFinish(p,R){
         +`<span class="kc-ribbon">${T[i][0]} ${esc(T[i][1])}</span></div>`).join('')+`</div>`
       +`<div class="kc-served">${kcCustSVG(who)}<p class="kc-bub">💬 Both are yummy! You're both chefs!</p></div>${pay}`,
     back:{to:'recipes',on:()=>{D.round=0;D.res=[];kcBook();}},
-    go:{text:'🔁 Again',on:()=>{D.round=0;D.res=[];kcStart(R.r.id,R.lvl);}}});
+    go:{text:'🔁 Again',on:()=>{D.round=0;D.res=[];kcStart(R.r.id,R.lvl,null,null,R.v);}}});
   D.round=0;
   tell(KC.line);
 }
@@ -102,12 +102,11 @@ function kcDishGive(d){
   modal('🎁 Who is it for?',`<div class="gv-who" id="kcGiveWho">`+qs.map(q=>`<button class="btn ghost" data-to="${q.id}" style="border-color:${ROOM_COLORS[q.color]||'var(--line)'}"><span>${esc(q.badge||'🐰')}</span>${esc(q.name)}</button>`).join('')+`</div>`,
     [{text:'✖ Not now',cls:'ghost'}]);
   $('#kcGiveWho').onclick=e=>{const b=e.target.closest('[data-to]');if(!b)return;const q=DB.profiles.find(x=>x.id===b.dataset.to);if(!q)return;SFX.click();
-    const r=kcRecipe(d.r)||KC_RECIPES[0];
-    modal(`Give your ${esc(r.name)} to ${esc(q.name)}?`,`<div class="gv-ask"><svg viewBox="-96 -132 192 140">${kcDishG(d)}</svg><span>➜</span>${esc(q.badge||'🐰')}</div>`,
+    modal(`Give your ${esc(kcDishName(d))} to ${esc(q.name)}?`,`<div class="gv-ask"><svg viewBox="-96 -132 192 140">${kcDishG(d)}</svg><span>➜</span>${esc(q.badge||'🐰')}</div>`,
       [{text:'✖ No',cls:'ghost'},{text:'✔ Give it!',cls:'pink',on:()=>kcDishSend(p,q,d)}]);};
 }
 function kcDishSend(p,q,d){
-  const dish={id:uid(),r:d.r,lv:d.lv,f:d.f.slice(),c:d.c.map(t=>Object.assign({},t)),rim:(d.rim||[]).slice(),at:Date.now()};
+  const dish={id:uid(),r:d.r,lv:d.lv,f:d.f.slice(),c:d.c.map(t=>Object.assign({},t)),rim:(d.rim||[]).slice(),at:Date.now(),...(d.v?{v:d.v}:{})};
   q.gifts.push({id:uid(),from:p.name,badge:p.badge||'🐰',kind:'decor',type:'dish',dish,at:Date.now()});
   p.stats.gifts++; p.stats.dishGifts=(p.stats.dishGifts||0)+1; save(); SFX.buy(); checkStickers();
   toast(`🎁 Sent to ${q.name}! They'll find it in their room. You still have yours.`);

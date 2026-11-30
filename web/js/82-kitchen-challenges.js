@@ -49,9 +49,14 @@ const kcScoopSay=q=>q===4?'one cup scoop':q===2?'half cup scoop':'quarter cup sc
 /* ---------- 🥣 count: what goes into the bowl (the Fruit Salad) ----------
    need: [{key, by:'id'|'col', n, label}]; tray: food ids to pick from (more than needed, + vegetables on 🧠 Hard). */
 KC_MAKERS.count={name:'Counting',lvls:['easy','medium','hard'],make(r,L,o){
-  const want=o&&o.fruit||'';
+  const want=o&&o.fruit||'', pool=o&&Array.isArray(o.pool)&&o.pool.length>=3?o.pool:null; // pool: a 🍽️ variant's own fruit (section 92)
+  if(pool&&L==='medium'){ // a variant: two kinds by name instead of colors
+    const ks=kcShuf(r,pool), A=ks[0], B=ks[1], C=ks[2], a=kcInt(r,2,5), b=kcInt(r,2,5), FA=KC_FOOD[A], FB=KC_FOOD[B];
+    return {k:'count',lvl:L,need:[{key:A,by:'id',n:a,label:FA.many},{key:B,by:'id',n:b,label:FB.many}],tray:kcShuf(r,Array(a+2).fill(A).concat(Array(b+2).fill(B),[C,C])),
+      shown:`🥣 Put in ${a} ${kcPlural(a,FA)} and ${b} ${kcPlural(b,FB)}!`,say:`Put in ${a} ${kcPlural(a,FA)} and ${b} ${kcPlural(b,FB)}.`,hint:`${a} and ${b}. Count each kind.`};
+  }
   if(L==='easy'){
-    const k=want||kcPick(r,['strawberry','blueberry','cherry','kiwi','orange']), n=kcInt(r,2,6), F=KC_FOOD[k];
+    const k=want||(pool?kcPick(r,pool):kcPick(r,['strawberry','blueberry','cherry','kiwi','orange'])), n=kcInt(r,2,6), F=KC_FOOD[k];
     return {k:'count',lvl:L,need:[{key:k,by:'id',n,label:F.many}],tray:kcShuf(r,Array(n+kcInt(r,2,3)).fill(k)),
       shown:`🥣 Put ${n} ${kcPlural(n,F)} in the bowl!`,say:`Put ${n} ${kcPlural(n,F)} in the bowl.`,hint:`We need ${n}. Count them one by one.`};
   }
@@ -63,7 +68,7 @@ KC_MAKERS.count={name:'Counting',lvls:['easy','medium','hard'],make(r,L,o){
       shown:`🥣 Put in ${a} ${c1} and ${b} ${c2} fruits!`,say:`Put in ${a} ${c1} fruits and ${b} ${c2} fruits.`,
       hint:`${a} ${c1} and ${b} ${c2}. Count each color.`};
   }
-  const ks=(want?[want].concat(kcShuf(r,['blueberry','grape','plum','strawberry','cherry','kiwi']).filter(q=>q!==want)):kcShuf(r,['blueberry','grape','plum','strawberry','cherry','kiwi'])), A=ks[0], B=ks[1], FA=KC_FOOD[A], FB=KC_FOOD[B];
+  const ks=pool?kcShuf(r,pool):(want?[want].concat(kcShuf(r,['blueberry','grape','plum','strawberry','cherry','kiwi']).filter(q=>q!==want)):kcShuf(r,['blueberry','grape','plum','strawberry','cherry','kiwi'])), A=ks[0], B=ks[1], FA=KC_FOOD[A], FB=KC_FOOD[B];
   const veg=()=>kcShuf(r,['carrot','broccoli','onion','potato']).slice(0,3);
   if(r()<0.5){
     const g=kcInt(r,2,3); let k=kcInt(r,2,4); if((g*k)%2) k++;
@@ -294,10 +299,10 @@ const KC_STORE=[['🥛','milk','fridge'],['🧀','cheese','fridge'],['🥚','egg
 KC_MAKERS.sort={name:'Sorting',lvls:['easy','medium','hard'],make(r,L){
   let bins, items;
   if(L==='easy'){bins=[['red','🔴','Red','red'],['green','🟢','Green','green']];
-    const of=c=>Object.keys(KC_FOOD).filter(k=>KC_FOOD[k].col===c);
+    const of=c=>Object.keys(KC_FOOD).filter(k=>KC_FOOD[k].col===c&&!KC_FOOD[k].noSort); // noSort: a variant's food (v1.98) stays out
     items=kcShuf(r,of('red')).slice(0,kcInt(r,2,3)).concat(kcShuf(r,of('green')).slice(0,kcInt(r,2,3))).map(id=>({id,name:KC_FOOD[id].name,bin:KC_FOOD[id].col}));}
   else if(L==='medium'){bins=[['fruit','🍎','Fruit','fruit'],['veg','🥕','Vegetable','vegetables']];
-    const of=k=>Object.keys(KC_FOOD).filter(x=>KC_FOOD[x].kind===k);
+    const of=k=>Object.keys(KC_FOOD).filter(x=>KC_FOOD[x].kind===k&&!KC_FOOD[x].noSort);
     items=kcShuf(r,of('fruit')).slice(0,kcInt(r,3,4)).concat(kcShuf(r,of('veg')).slice(0,kcInt(r,2,3))).map(id=>({id,name:KC_FOOD[id].name,bin:KC_FOOD[id].kind}));}
   else{bins=[['fridge','🧊','Fridge','the fridge'],['freezer','❄️','Freezer','the freezer'],['pantry','🚪','Pantry','the pantry']];
     items=['fridge','freezer','pantry'].flatMap(b=>kcShuf(r,KC_STORE.filter(s=>s[2]===b)).slice(0,2)).map(s=>({id:s[0],name:s[1],bin:s[2]}));}

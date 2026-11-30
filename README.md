@@ -143,6 +143,28 @@ book and the first recipe. The other 7 recipes come in later updates.
   Hard in one recipe).
 - Save data: save version 39 (`room6` for the room, `kitchen` for stars, dishes and coins today). Every older backup still restores.
 
+## 🫐 New ways to cook: recipe variants (version 1.98)
+- Every recipe now has **3 new ways to make it** (24 in all). Each one uses different food and looks different on the plate:
+
+  | Recipe | New ways |
+  |---|---|
+  | 🥗 Fruit Salad | 🍓 Berry Bowl · 🌴 Tropical Boat (in a pineapple) · 🍉 Melon Basket |
+  | 🥞 Pancakes | 🫐 Blueberry · 🍫 Chocolate Chip · 😊 Smiley (the toppings make a face) |
+  | 🥪 Sandwich | 🧀 Grilled Cheese (butter) · 🌈 Rainbow Club (triple-decker) · 🐻 Bear Bites (honey) |
+  | 🍕 Pizza | ❤️ Heart Pizza · 🌿 Veggie Patch (green pesto) · 🍍 Sunshine Pizza |
+  | 🍲 Soup | 🍅 Tomato · 🎃 Pumpkin (in a pumpkin) · 🍜 Noodle |
+  | 🍪 Cookies | 🍬 Sugar Cookies · 🧑‍🍳 Gingerbread Friends · 🎊 Sprinkle Cookies |
+  | 🍨 Smoothie & Sundae | 🥤 Milkshake · 🍧 Rainbow Sundae · 🍭 Frozen Pops |
+  | 🎂 Cake | 💗 Strawberry Dream · 🏰 Tall Tower (4 layers) · 🐰 Buddy Topper |
+- **They unlock with stars on that recipe:** 3, 6 and 9 stars (a 🧸 Little room plays Easy only, so it needs 1, 2 and 3).
+  The 3 little pictures under each recipe card light up as they unlock; the end box says when one just opened.
+- Once one is unlocked, tapping the recipe opens a picker: ⭐ Classic or a new way (locked ones show 🔒 and the stars still needed).
+  Before that, a recipe starts straight away, as before.
+- Stars and coins are the same as the classic recipe. 🧊 Chef's Choice sometimes picks one of her new ways; 🛎️ orders and
+  the 📅 Daily Special stay classic.
+- 2 new stickers: 🫐 New Way Chef and 📚 Recipe Explorer (make all 24).
+- Save data: one small new list (the new ways she has made) and each dish remembers its way. Every older backup still restores.
+
 ## 👯 Cooking together + 🏆 Kitchen prizes (version 1.97)
 - In the 📖 recipe book, tap **👯 Cook together**, pick who is playing (another room or 👤 Guest), then how:
   - 🤝 **Take turns:** one recipe, a step each. A chip with the buddy's face and name shows whose turn it is, and the spoken
