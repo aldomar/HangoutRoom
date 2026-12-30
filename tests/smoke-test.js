@@ -7713,6 +7713,39 @@ let ok=0,bad=0; function check(name,cond,extra){if(cond){ok++;console.log('  ok 
     check('Gift Story: v1.99 Oven Mitts', await ev(`(g=>!!g&&g.news.length>=2)(GIFT_TIMELINE.find(g=>g.v==='1.99'))`));
     await ev(`KC_TEST_SEED=null;closeModal();kcStop();{const o=JSON.parse(window._kcSaved),p=P();setBand(p,o.band);p.coins=o.coins;p.little.lock=o.lock;p.kitchen.stars=o.stars;p.look=o.look;}LOCK.open='';save();applyEasy();roomNo=1;show('room')`);
   }
+  // 🐶 Content Pack 7 (v1.100): the Dino Pup squishy + two free framed photos of the family's dogs
+  console.log('Content Pack 7: 🐶 Dog Friends (v1.100)');
+  {
+    await ev(`closeModal();stkPaused=true;window._p7=JSON.stringify({coins:P().coins,squish:P().fid.squish,easy:P().easy,lock:P().little.lock});P().little.lock=false;P().easy=false;P().coins=0;save();applyEasy();goRoom(1);show('room')`); await sleep(200);
+    const ph=['photoHusky','photoDogs'];
+    check('two photos: free, for the wall, a theme chip, not prizes, strict XML', await ev(`${JSON.stringify(ph)}.every(k=>{const d=DECOR[k];return d&&d.price===0&&d.wall&&!d.award&&themesOf('decor:'+k,d).length&&!/NaN|undefined/.test(d.d())&&!new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">'+d.d()+'</svg>','image/svg+xml').querySelector('parsererror');})`));
+    const jpg=await ev(`Object.values(PHOTOS)`);
+    check('the photos are small JPEGs kept in the code (under 30 KB each)', jpg.length===2&&jpg.every(u=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u)&&Buffer.from(u.split(',')[1],'base64').length<30000));
+    // walk the JPEG's parts: no APP1-APP15 (camera, place, thumbnail) and no comment
+    const parts=u=>{const b=Buffer.from(u.split(',')[1],'base64'),out=[];let i=2;while(i<b.length&&b[i]===0xFF){out.push(b[i+1]);if(b[i+1]===0xDA)break;i+=2+b.readUInt16BE(i+2);}return out;};
+    check('…with no camera or place details inside', jpg.every(u=>{const m=parts(u);return m.includes(0xDA)&&!m.some(x=>(x>=0xE1&&x<=0xEF)||x===0xFE);}), jpg.map(parts));
+    check('…and they really load as pictures', await ev(`Promise.all(Object.values(PHOTOS).map(u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth>=300);i.onerror=()=>r(false);i.src=u;}))).then(a=>a.every(Boolean))`));
+    await ev(`enterDecorate();document.querySelector('[data-dt=shop]').click()`); await sleep(200);
+    check('both are near the front of the Shop, marked Free', await ev(`(t=>${JSON.stringify(ph)}.every(k=>{const b=t.find(x=>x.dataset.buy===k);return b&&t.indexOf(b)<8&&b.querySelector('.tp').textContent==='Free';}))([...document.querySelectorAll('#decoGrid [data-buy]')])`));
+    await shot('P7a-shop');
+    for(const k of ph){await ev(`document.querySelector('#decoGrid [data-buy=${k}]').click()`); await sleep(120);}
+    check('with 0 coins, a tap hangs each one on the wall (no question, no coins)', await ev(`document.querySelector('#modal').classList.contains('hidden')&&P().coins===0&&${JSON.stringify(ph)}.every(k=>P().room.items.some(i=>i.type===k&&i.placed)&&!!document.querySelector('#roomSvg .deco image[href^="data:image/jpeg"]'))`));
+    await ev(`(()=>{const R=P().room.items;R.find(i=>i.type==='photoHusky').x=360;R.find(i=>i.type==='photoHusky').y=300;R.find(i=>i.type==='photoDogs').x=560;R.find(i=>i.type==='photoDogs').y=290;exitDecorate();renderRoom();})()`); await sleep(200); await shot('P7b-room');
+    check('📷 a picture made from the room keeps the photo (its colors reach the canvas)', await ev(`new Promise(r=>{const d=DECOR.photoDogs,[x,y,w,h]=d.box.split(' ').map(Number);const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(i,0,0,w,h);const q=g.getImageData(w/2-60,h/2-30,120,60).data,s=new Set();for(let k=0;k<q.length;k+=4)s.add(q[k]+','+q[k+1]+','+q[k+2]);r(s.size>200);};i.onerror=()=>r(false);
+      i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+d.box+'" width="'+w+'" height="'+h+'">'+d.d()+'</svg>');})`));
+    // the squishy
+    check('the Dino Pup squishy costs 20 and is in the squishy list', await ev(`SQUISHIES.dinoPup.price===20&&FID.squish.list.dinoPup===SQUISHIES.dinoPup`));
+    await ev(`window.sq=(t,id,u,v)=>{const r=sqc.getBoundingClientRect(),g=SQ.geo;sqc.dispatchEvent(new PointerEvent(t,{pointerId:id,bubbles:true,clientX:r.left+g.cx+u*g.R*g.sx,clientY:r.top+g.cy+v*g.R*g.sy}));};
+      show('fidget');setFidTab('squish');P().fid.squish='dinoPup';SQ.dents=[]`); await sleep(500); await shot('P7c-squish');
+    const px=()=>ev(`(()=>{const g=SQ.geo,k=sqc.width/sqc.getBoundingClientRect().width;return [...sqc.getContext('2d').getImageData(Math.round((g.cx+0.3*g.R*g.sx)*k),Math.round((g.cy+0.42*g.R*g.sy)*k),1,1).data];})()`);
+    const flat=await px();
+    check('its puppy face is tan, inside the green hood', flat[0]>flat[1]&&flat[1]>flat[2]&&flat[0]>200, flat);
+    await ev(`sq('pointerdown',71,0.3,0.42)`); await sleep(700); const dent=await px(); await shot('P7d-squish-dent');
+    check('pressing the face shows a dent on top of it, warm brown and not green', flat[0]-dent[0]>25&&dent[0]>dent[1]+15, [flat,dent]);
+    await ev(`sq('pointerup',71,0.3,0.42)`); await ev(`sq('pointerdown',72,0,-0.6)`); await sleep(600); await shot('P7e-squish-top'); await ev(`sq('pointerup',72,0,-0.6)`);
+    await ev(`(()=>{const p=P(),o=JSON.parse(window._p7);p.coins=o.coins;p.fid.squish=o.squish;p.easy=o.easy;p.little.lock=o.lock;p.room.items=p.room.items.filter(i=>!/^photo/.test(i.type));SQ.dents=[];save();applyEasy();show('room');goRoom(1);})()`);
+    check('Gift Story: v1.100 Dog Friends', await ev(`(g=>!!g&&g.news.length>=2)(GIFT_TIMELINE.find(g=>g.v==='1.100'))`));
+  }
   console.log(`\n${ok} passed, ${bad} failed`);
   console.log(errors.length?'CONSOLE ERRORS:\n'+errors.join('\n'):'No console errors');
   ws.close(); ch.kill(); setTimeout(()=>{try{fs.rmSync(prof,{recursive:true,force:true});}catch(e){} process.exit(bad||errors.length?1:0);},800);

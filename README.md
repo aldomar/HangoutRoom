@@ -143,6 +143,13 @@ book and the first recipe. The other 7 recipes come in later updates.
   Hard in one recipe).
 - Save data: save version 39 (`room6` for the room, `kitchen` for stars, dishes and coins today). Every older backup still restores.
 
+## 🐶 Dog Friends (version 1.100)
+- **🖼️ Two photos of the family's own dogs**, in paw-print frames: **Husky Photo** and **Dog Pals**. They are **free**, near the
+  front of 🛋️ Decorate → 🛍️ Shop. One tap hangs a photo on the wall; drag it anywhere, in any room.
+- **🐶 Dino Pup squishy** on the Fidget Shelf (20 coins): the puppy in the dino costume, to match the Dino Pup Plush.
+- The photos have a soft, painted cartoon look. They are small copies with no camera or place details inside, and they are part of the app, so they work offline.
+- No save changes.
+
 ## 🧤 Oven Mitts + a calmer, clearer Kitchen (version 1.99)
 - **🧤 Oven Mitts** in the Closet, under Arm Warmers: puffy pink quilted mitts with a cream cuff and a little heart, 15 coins
   (🧁 Cafe theme). Wearing them while cooking a recipe with an oven step (🍕 Pizza, 🍪 Cookies, 🎂 Cake, and 🍲 Soup on Hard)
@@ -1228,6 +1235,9 @@ open the Stage and press + next to "⏱️ Sound late?" a few times. Each press 
 - `CLAUDE.md`: project rules (for Claude Code and people).
 - `PLAN.md`: layout and roadmap.
 - `docs/STATUS.md`: where things stand right now.
+- `docs/CODE-MAP.md` (what each code file holds), `docs/FEATURES.md` (how each feature works and its rules),
+  `docs/SAVE-DATA.md` (everything that is saved), `docs/COINS.md` (how coins are earned), `docs/DECISIONS.md` (what was
+  agreed and why), `docs/HISTORY.md` (finished work and past test runs).
 - `index.html` is the page; `web/app.css` is the look; `web/js/` is the code, one numbered file per part of the app
   (for example `13-soccer.js`). They load in number order.
 - `tests/smoke-test.js`: an automatic check of the whole app. With Node.js and Chrome installed, run

@@ -191,12 +191,14 @@ function drawSquish(dt){
   const body=new Path2D(); const m0={x:(pts[N-1].x+pts[0].x)/2,y:(pts[N-1].y+pts[0].y)/2}; body.moveTo(m0.x,m0.y);
   for(let i=0;i<N;i++){const p=pts[i],q=pts[(i+1)%N];body.quadraticCurveTo(p.x,p.y,(p.x+q.x)/2,(p.y+q.y)/2);}
   body.closePath(); ctx.fillStyle=g; ctx.fill(body);
+  if(SQ_EXTRAS[T.extra]&&SQ_EXTRAS[T.extra].skin){ctx.save();ctx.clip(body);SQ_EXTRAS[T.extra].skin(ctx,at,cx,cy,R,T,sx,sy);ctx.restore();}
   // dents: a soft shadowy dimple with a light rim and little creases, drawn inside the body only
   if(all.length){
-    const sh=hexRgb(T.shade), ln=hexRgb(T.line), rim=T.dark?hexRgb(T.hi):'255,255,255'; // a dark toy gets a soft purple rim, not a white halo
+    const rim=T.dark?hexRgb(T.hi):'255,255,255'; // a dark toy gets a soft purple rim, not a white halo
     ctx.save(); ctx.clip(body);
     for(const D of all){
       const x=cx+D.u*R*sx, y=cy+D.v*R*sy, rd=R*(0.16+0.14*D.d), a=Math.min(1,D.d);
+      const dc=T.dentAt&&T.dentAt(D.u,D.v), sh=hexRgb(dc?dc[0]:T.shade), ln=hexRgb(dc?dc[1]:T.line); // a painted face dents in its own color (v1.100)
       const dg=ctx.createRadialGradient(x,y,0,x,y,rd);
       dg.addColorStop(0,`rgba(${ln},${0.45*a})`); dg.addColorStop(0.35,`rgba(${sh},${0.6*a})`); dg.addColorStop(0.68,`rgba(${sh},${0.22*a})`);
       dg.addColorStop(0.85,`rgba(${rim},${(T.dark?0.3:0.5)*a})`); dg.addColorStop(1,`rgba(${rim},0)`);
