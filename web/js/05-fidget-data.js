@@ -26,5 +26,7 @@ const SPINS={
 const POP_SHAPES={classic:{name:'⬜ Square Board',price:0}};
 // Hooks for content packs (v1.21): FID_ICONS[name](ctx,x,y,size) draws a small picture for a spinner `deco` or a slime `deco`;
 // SQ_EXTRAS[name] = {back(ctx,at,cx,cy,R,T), front(ctx,at,cx,cy,R,T)} draws a squishy's `extra` behind / in front of its body.
+// Since v1.100 also skin(ctx,at,cx,cy,R,T,sx,sy): painted on the body (kept inside it), under the finger dents.
+// A squishy with a skin can have dentAt(u,v) = [shade, line] for a dent there (nothing = its own shade and line).
 const FID_ICONS={}, SQ_EXTRAS={};
 const FID={popit:{key:'pop',list:POP_THEMES},squish:{key:'squish',list:SQUISHIES},spin:{key:'spin',list:SPINS}};

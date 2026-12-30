@@ -1642,6 +1642,11 @@ Sections (one PR each unless noted):
    phone (buttons, names, text size, hints) found nothing to fix and is now part of the smoke test; every station already had sounds; the
    last Kitchen animations got a Reduce Motion version. No save change. **Phase 17 is done.**
 
+### Phase 18: more requests from the children (2026-12-30)
+- ✅ **🐶 Dog Friends (v1.100, branch `feature/dog-friends`):** the Dino Pup squishy (`squish:dinoPup`, 20 coins) to match the plush, and two free
+  framed photos of the family's own dogs (`photoHusky`, `photoDogs`). New files `95-pack7.js`, `96-photo-husky.js`, `97-photo-dogs.js`.
+  No save change.
+
 ## Ideas backlog (not scheduled)
 - Mascot emotes/dances, outfit save slots ("looks"), room presets, night mode and gifting between rooms are now in Phase 10.
 
