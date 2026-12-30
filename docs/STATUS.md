@@ -7,7 +7,7 @@ Keep this file short: it is read at the start of every conversation. When a phas
 
 ## Where we are
 - **🐶 Phase 18: more requests from the children (2026-12-30).**
-  - ✅ v1.100 🐶 Dog Friends: branch `feature/dog-friends`, from `main`. The Dino Pup squishy and two free framed photos of the family's
+  - ✅ v1.100 🐶 Dog Friends: PR #105 on branch `feature/dog-friends`, from `main`. The Dino Pup squishy and two free framed photos of the family's
     dogs. New files `95-pack7.js`, `96-photo-husky.js`, `97-photo-dogs.js`. No save change. The same PR carries the docs split
     (`CLAUDE.md` slimmed; details moved to `docs/`). Next: the owner tries it on an iPad and merges.
   - The version after 1.99 is **1.100**, not 2.0 (each PR raises the minor version by one; `versionCode` is 101).
